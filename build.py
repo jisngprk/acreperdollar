@@ -64,6 +64,11 @@ COMPARISONS = [
     ("worx-landroid-vision-cloud-4wd-wr344", "segway-navimow-x330"),
     ("mammotion-luba-mini-2-awd-1500", "segway-navimow-h220"),
     ("mammotion-luba-2-awd-10000hx", "segway-navimow-x390"),
+    ("ecovacs-goat-a3000-lidar-pro", "dreame-roboticmower-a2"),
+    ("yarbo-lawn-mower", "mammotion-luba-2-awd-10000hx"),
+    ("sunseeker-x7", "segway-navimow-x390"),
+    ("stihl-imow-7-evo", "husqvarna-automower-450v-nera"),
+    ("kress-eyepilot-4x4-kr282", "worx-landroid-vision-cloud-4wd-wr341"),
 ]
 
 DISCLOSURE_SHORT = (
