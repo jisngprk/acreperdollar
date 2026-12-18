@@ -1,0 +1,8 @@
+# FIXTURE DATA - fake models for build verification only. Do NOT publish.
+model_id,brand,model,coverage_acres,coverage_m2,coverage_basis,wire_free,nav_type,max_slope_pct,cutting_width_in,battery_ah,battery_wh,runtime_min,warranty_years,weight_lb,price_usd,price_source,price_url,price_checked_at,in_stock,affiliate_url,notes
+fixture-alpha,FixtureBrand,Alpha 1ac (FIXTURE),1,,manufacturer acre rating,true,RTK + vision,45,10,,,120,3,30,2000,Fixture Store,https://example.com/alpha,2026-12-18T00:00:00Z,true,,FIXTURE
+fixture-beta,FixtureBrand,Beta small (FIXTURE),0.25,,manufacturer acre rating,true,RTK + vision,30,7,,,60,3,20,800,Fixture Store,https://example.com/beta,2026-12-18T00:00:00Z,true,,FIXTURE
+fixture-gamma,SampleCo,Gamma stale (FIXTURE),,2000,manufacturer m2 rating,false,Boundary wire,45,8,,,90,2,25,1500,Sample Store,https://example.com/gamma,2026-12-14T00:00:00Z,true,,FIXTURE stale
+fixture-delta,SampleCo,Delta expired (FIXTURE),2,,manufacturer acre rating,true,RTK + vision,80,15,,,200,3,40,4000,Sample Store,https://example.com/delta,2026-12-08T00:00:00Z,false,,FIXTURE expired
+fixture-epsilon,TestWorks,Epsilon steep (FIXTURE),0.5,,manufacturer acre rating,true,LiDAR + vision,84,9,,,100,3,35,2500,Test Store,https://example.com/epsilon,2026-12-18T00:00:00Z,true,,FIXTURE
+fixture-zeta,TestWorks,Zeta noprice (FIXTURE),0.75,,manufacturer acre rating,false,Boundary wire,36,12,,,80,,,,Test Store,https://example.com/zeta,2026-12-18T00:00:00Z,,,FIXTURE no price

@@ -1,0 +1,14 @@
+site/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Internal strategy / operations docs — never publish
+PLAN.md
+EVALUATION.md
+PAID-MARKETING.md
+AFFILIATE-ONBOARDING.md
+SEO-LOOP.md
+OUTREACH.md
+OUTREACH-*.md
+IMPACT-APPLICATION-KIT.md
