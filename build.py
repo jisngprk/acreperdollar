@@ -137,6 +137,7 @@ class Product:
         self.in_stock = parse_bool(row.get("in_stock"))
         self.affiliate_url = (row.get("affiliate_url") or "").strip()
         self.notes = (row.get("notes") or "").strip()
+        self.status = (row.get("status") or "").strip()
         if self.price_usd is None or self.price_checked_at is None:
             self.price_state = "hidden"
         else:
@@ -275,57 +276,75 @@ footer a{color:var(--muted)}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:28px;text-align:center;
 color:var(--muted)}
 code{background:var(--card);padding:1px 5px;border-radius:4px}
+
+.rank,.row-toggle,.mobile-sort{display:none}
+@media (max-width:768px){
+.wrap{padding:0 12px 40px}
+h1{font-size:22px}
+h2{font-size:17px}
+nav{font-size:13px;gap:4px 10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters label{min-width:0}
+.filters select,.filters input{width:100%;font-size:16px;padding:9px 8px}
+.filters .check{padding-bottom:0;align-items:center}
+.mobile-sort{display:block;margin:12px 0 10px;font-size:14px;color:var(--muted)}
+.mobile-sort select{display:block;width:100%;margin-top:4px;font-size:16px;color:var(--fg);
+background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 8px}
+.ranking-scroll{border:0;overflow:visible;border-radius:0}
+table.ranking{display:block;min-width:0;font-size:14px}
+table.ranking caption{display:block;padding:0 2px 8px}
+table.ranking thead{display:none}
+table.ranking tbody,table.ranking tr{display:block}
+table.ranking tr{border:1px solid var(--line);border-radius:10px;
+padding:10px 12px;margin:0 0 10px;background:var(--bg)}
+table.ranking tbody tr:hover{background:var(--bg)}
+table.ranking td{display:flex;justify-content:space-between;align-items:baseline;
+gap:16px;padding:5px 0;border-bottom:0;white-space:normal;text-align:right}
+table.ranking td::before{content:attr(data-label);color:var(--muted);
+font-size:12.5px;font-weight:600;text-align:left;flex:0 0 auto;padding-top:1px}
+table.ranking td .cell-v{text-align:right;min-width:0;overflow-wrap:anywhere}
+table.ranking td .sub{max-width:none;text-align:right}
+table.ranking td.c-rank{display:none}
+table.ranking td.c-model{display:block;text-align:left;padding:2px 0 8px;
+border-bottom:1px solid var(--line);margin-bottom:6px}
+table.ranking td.c-model::before{display:none}
+table.ranking .model-name{font-size:16px}
+table.ranking td.c-model .sub{clear:both;padding-top:4px}
+.rank{display:inline-block;color:var(--accent);font-weight:700;margin-right:6px}
+.row-toggle{display:inline-block;float:right;margin:0 0 4px 10px;border:1px solid var(--line);
+background:var(--card);color:var(--accent);border-radius:999px;padding:7px 12px;
+font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+table.ranking td.c-more{display:none}
+table.ranking tr.expanded td.c-more{display:flex}
+.spec{max-width:none}
+.spec th,.spec td{white-space:normal;padding:7px 8px;font-size:13.5px;overflow-wrap:anywhere}
+.spec td .sub{max-width:none}
+.btn{padding:7px 12px}
+}
 """
 
 
 JS = """
 (function(){
-  var table=document.getElementById('ranking');
-  if(!table) return;
-  var tbody=table.tBodies[0];
-  var rows=Array.prototype.slice.call(tbody.rows);
-  var countEl=document.getElementById('row-count');
-  var fCap=document.getElementById('f-coverage');
-  var fBudget=document.getElementById('f-budget');
-  var fBrand=document.getElementById('f-brand');
-  var fExp=document.getElementById('f-wirefree');
-  var fStock=document.getElementById('f-stock');
-  var fSearch=document.getElementById('f-search');
-  function applyFilters(){
-    var cap=fCap.value, budget=parseFloat(fBudget.value),
-        brand=fBrand.value, exp=fExp.checked, stock=fStock.checked,
-        q=(fSearch.value||'').toLowerCase(), shown=0;
-    rows.forEach(function(r){
-      var c=parseFloat(r.dataset.coverage), p=parseFloat(r.dataset.price), ok=true;
-      if(cap){var parts=cap.split('-'), lo=parseFloat(parts[0]),
-              hi=parts[1]?parseFloat(parts[1]):Infinity;
-              if(!(c>=lo&&c<hi)) ok=false;}
-      if(!isNaN(budget)&&!(p<=budget)) ok=false;
-      if(brand&&r.dataset.brand!==brand) ok=false;
-      if(exp&&r.dataset.wirefree!=='1') ok=false;
-      if(stock&&r.dataset.stock!=='1') ok=false;
-      if(q&&r.dataset.name.indexOf(q)===-1) ok=false;
-      r.style.display=ok?'':'none';
-      if(ok) shown++;
-    });
-    if(countEl) countEl.textContent='Showing '+shown+' of '+rows.length+' models';
-  }
-  [fCap,fBudget,fBrand,fExp,fStock].forEach(function(el){
-    el.addEventListener('change',applyFilters);});
-  fSearch.addEventListener('input',applyFilters);
-  var sortState={};
-  table.querySelectorAll('th button[data-sort]').forEach(function(btn){
+  document.querySelectorAll('.row-toggle').forEach(function(btn){
     btn.addEventListener('click',function(){
-      var idx=parseInt(btn.dataset.sort,10), type=btn.dataset.type||'num';
-      var dir=sortState[idx]==='asc'?'desc':'asc';
-      sortState={}; sortState[idx]=dir;
+      var tr=btn.closest('tr'), open=tr.classList.toggle('expanded');
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      btn.textContent=open?'Hide details':'Details';
+    });
+  });
+  document.querySelectorAll('table.ranking').forEach(function(table){
+    var tbody=table.tBodies[0];
+    var rows=Array.prototype.slice.call(tbody.rows);
+    function sortBy(idx,dir,type){
       table.querySelectorAll('.arrow').forEach(function(a){a.textContent='';});
-      btn.querySelector('.arrow').textContent=dir==='asc'?' \\u25B2':' \\u25BC';
+      var btn=table.querySelector('th button[data-sort="'+idx+'"]');
+      if(btn) btn.querySelector('.arrow').textContent=dir==='asc'?' \\u25B2':' \\u25BC';
       var sorted=rows.slice().sort(function(a,b){
         var av=a.cells[idx].dataset.v, bv=b.cells[idx].dataset.v;
         var aEmpty=(av===''||av===undefined), bEmpty=(bv===''||bv===undefined);
         if(aEmpty&&bEmpty) return 0;
-        if(aEmpty) return 1;           // missing values always last
+        if(aEmpty) return 1;
         if(bEmpty) return -1;
         var cmp=type==='text'?String(av).localeCompare(String(bv))
                              :parseFloat(av)-parseFloat(bv);
@@ -333,9 +352,56 @@ JS = """
       });
       sorted.forEach(function(r){tbody.appendChild(r);});
       rows=sorted;
+    }
+    var sortState={};
+    table.querySelectorAll('th button[data-sort]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var idx=parseInt(btn.dataset.sort,10);
+        var dir=sortState[idx]==='asc'?'desc':'asc';
+        sortState={}; sortState[idx]=dir;
+        sortBy(idx,dir,btn.dataset.type||'num');
+      });
     });
+    var wrap=table.parentElement;
+    var sel=wrap&&wrap.previousElementSibling?
+      wrap.previousElementSibling.querySelector('.m-sort'):null;
+    if(sel) sel.addEventListener('change',function(){
+      var parts=sel.value.split(':');
+      sortState={}; sortState[parts[0]]=parts[1];
+      sortBy(parseInt(parts[0],10),parts[1],parts[2]||'num');
+    });
+    if(table.id!=='ranking') return;
+    var countEl=document.getElementById('row-count');
+    var fCap=document.getElementById('f-coverage');
+    var fBudget=document.getElementById('f-budget');
+    var fBrand=document.getElementById('f-brand');
+    var fExp=document.getElementById('f-wirefree');
+    var fStock=document.getElementById('f-stock');
+    var fSearch=document.getElementById('f-search');
+    function applyFilters(){
+      var cap=fCap.value, budget=parseFloat(fBudget.value),
+          brand=fBrand.value, exp=fExp.checked, stock=fStock.checked,
+          q=(fSearch.value||'').toLowerCase(), shown=0;
+      rows.forEach(function(r){
+        var c=parseFloat(r.dataset.coverage), p=parseFloat(r.dataset.price), ok=true;
+        if(cap){var parts=cap.split('-'), lo=parseFloat(parts[0]),
+                hi=parts[1]?parseFloat(parts[1]):Infinity;
+                if(!(c>=lo&&c<hi)) ok=false;}
+        if(!isNaN(budget)&&!(p<=budget)) ok=false;
+        if(brand&&r.dataset.brand!==brand) ok=false;
+        if(exp&&r.dataset.wirefree!=='1') ok=false;
+        if(stock&&r.dataset.stock!=='1') ok=false;
+        if(q&&r.dataset.name.indexOf(q)===-1) ok=false;
+        r.style.display=ok?'':'none';
+        if(ok) shown++;
+      });
+      if(countEl) countEl.textContent='Showing '+shown+' of '+rows.length+' models';
+    }
+    [fCap,fBudget,fBrand,fExp,fStock].forEach(function(el){
+      el.addEventListener('change',applyFilters);});
+    fSearch.addEventListener('input',applyFilters);
+    applyFilters();
   });
-  applyFilters();
 })();
 """
 
@@ -452,33 +518,53 @@ def ranking_table(products, caption="Robot mowers ranked by dollars per rated ac
             t = "text" if i in (1, 5, 6) else "num"
             ths.append(f'<th scope="col"><button type="button" data-sort="{i}" data-type="{t}">'
                        f'{esc(h)} <span class="arrow"></span></button></th>')
+    def td(i, cls, v, inner):
+        return (f'<td class="{cls}" data-label="{esc(headers[i])}" data-v="{v}">'
+                f'<span class="cell-v">{inner}</span></td>')
     rows = []
     for rank, p in enumerate(products, start=start_rank):
-        cells = [f'<td data-v="{rank}">{rank}</td>']
-        cells.append(f'<td data-v="{esc(p.name.lower())}"><a class="model-name" '
-                     f'href="/models/{p.slug}/">{esc(p.name)}</a></td>')
-        cells.append(f'<td data-v="{sort_value(p.price_usd if p.price_visible else None)}">{price_cell(p)}</td>')
-        cells.append(f'<td data-v="{sort_value(p.usd_per_acre)}">'
-                     f'{fmt_money(p.usd_per_acre) if p.usd_per_acre else "—"}</td>')
+        cells = [td(0, "c-rank", rank, str(rank))]
+        status = (f'<div class="sub"><span class="badge">{esc(p.status)}</span></div>'
+                  if p.status else "")
+        cells.append(td(1, "c-model", esc(p.name.lower()),
+                        f'<span class="rank">#{rank}</span>'
+                        f'<a class="model-name" href="/models/{p.slug}/">{esc(p.name)}</a>'
+                        f'<button type="button" class="row-toggle" aria-expanded="false">Details</button>'
+                        + status))
+        cells.append(td(2, "c-core", sort_value(p.price_usd if p.price_visible else None),
+                        price_cell(p)))
+        cells.append(td(3, "c-core", sort_value(p.usd_per_acre),
+                        fmt_money(p.usd_per_acre) if p.usd_per_acre else "—"))
         cov = fmt_acres(p.coverage_acres)
         if p.coverage_m2:
             cov += f'<div class="sub">{fmt_num(p.coverage_m2)} m²</div>'
-        cells.append(f'<td data-v="{sort_value(p.coverage_acres)}">{cov}</td>')
-        cells.append(f'<td data-v="{esc(wire_label(p).lower())}">{wire_label(p)}</td>')
-        cells.append(f'<td data-v="{esc(p.nav_type.lower())}"><span class="sub">{esc(p.nav_type) or "—"}</span></td>')
+        cells.append(td(4, "c-core", sort_value(p.coverage_acres), cov))
+        cells.append(td(5, "c-more", esc(wire_label(p).lower()), wire_label(p)))
+        cells.append(td(6, "c-more", esc(p.nav_type.lower()),
+                        f'<span class="sub">{esc(p.nav_type) or "—"}</span>'))
         slope = f"{fmt_num(p.max_slope_pct)}%" if p.max_slope_pct is not None else "—"
-        cells.append(f'<td data-v="{sort_value(p.max_slope_pct)}">{slope}</td>')
+        cells.append(td(7, "c-more", sort_value(p.max_slope_pct), slope))
         width = f"{fmt_num(p.cutting_width_in, 1)} in" if p.cutting_width_in else "—"
-        cells.append(f'<td data-v="{sort_value(p.cutting_width_in)}">{width}</td>')
+        cells.append(td(8, "c-more", sort_value(p.cutting_width_in), width))
         rt = f"{fmt_num(p.runtime_min)} min" if p.runtime_min else "—"
         if p.battery_ah:
             rt += f'<div class="sub">{fmt_num(p.battery_ah, 1)} Ah battery</div>'
-        cells.append(f'<td data-v="{sort_value(p.runtime_min)}">{rt}</td>')
+        cells.append(td(9, "c-more", sort_value(p.runtime_min), rt))
         warr = f"{fmt_num(p.warranty_years)} yr" if p.warranty_years else "—"
-        cells.append(f'<td data-v="{sort_value(p.warranty_years)}">{warr}</td>')
+        cells.append(td(10, "c-more", sort_value(p.warranty_years), warr))
         rows.append(f'<tr {data_attrs(p)}>' + "".join(cells) + "</tr>")
-    id_attr = f' id="{table_id}"' if table_id else ' class="ranking-plain"'
-    return ('<div class="table-scroll"><table' + id_attr + '>'
+    id_attr = f' id="{table_id}"' if table_id else ""
+    sort_opts = "".join(
+        f'<option value="{v}">{esc(label)}</option>' for v, label in [
+            ("3:asc:num", "$ per acre (low to high)"),
+            ("2:asc:num", "Price (low to high)"),
+            ("2:desc:num", "Price (high to low)"),
+            ("4:desc:num", "Rated coverage (high to low)"),
+            ("7:desc:num", "Max slope (high to low)"),
+            ("1:asc:text", "Model name (A-Z)")])
+    return (f'<div class="mobile-sort"><label>Sort by'
+            f'<select class="m-sort">{sort_opts}</select></label></div>'
+            '<div class="table-scroll ranking-scroll"><table class="ranking"' + id_attr + '>'
             f'<caption class="muted">{esc(caption)}</caption>'
             "<thead><tr>" + "".join(ths) + "</tr></thead><tbody>"
             + "".join(rows) + "</tbody></table></div>")
@@ -559,7 +645,7 @@ Each page states its inclusion criterion in full.</p>
     if products:
         body += filters_html(products) + ranking_table(products)
         body += """
-<p class="muted">Click a column header to sort. Models whose price has not been verified
+<p class="muted">Click a column header to sort (on mobile, use the Sort by menu and the Details button on each card). Models whose price has not been verified
 within 7 days show "Check price" and sort last; their $ per acre is hidden rather than
 shown stale. "Stale" means the price was checked more than 72 hours ago. A dash means the
 manufacturer does not publish that figure in the sources we checked — we leave it blank
@@ -735,6 +821,8 @@ def build_model(p, products, fixture, now):
     if p.price_visible:
         rows.append(spec_row("$ / rated acre", fmt_money(p.usd_per_acre)))
         rows.append(spec_row("Acres per $1,000", f"{p.acres_per_1000usd:.3f}"))
+    if p.status:
+        rows.append(spec_row("Availability status", esc(p.status)))
     if p.notes:
         rows.append(spec_row("Notes", esc(p.notes)))
 
@@ -1287,6 +1375,7 @@ def build_products_json(products, fixture, now):
             "usd_per_acre": round(p.usd_per_acre, 2) if p.usd_per_acre else None,
             "acres_per_1000_usd": (round(p.acres_per_1000usd, 4)
                                    if p.acres_per_1000usd else None),
+            "status": p.status or None,
             "notes": p.notes or None,
         })
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"

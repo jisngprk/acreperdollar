@@ -25,6 +25,7 @@ turns it into the static site; `fixture.csv` is fake data for build tests only
 | `price_checked_at` | ISO 8601 UTC timestamp of the price/spec check. |
 | `in_stock` | `true` / `false` / blank when the store signal was ambiguous. |
 | `affiliate_url` | Affiliate link once a program is approved; blank until then (builder falls back to `price_url`). |
+| `status` | Availability label when not a current US model: discontinued/older, EU-only, sold out. Blank = current. |
 | `notes` | Caveats: price-blank reasons, conversion notes, stock ambiguity. |
 
 ## Rules
