@@ -102,6 +102,15 @@ DISCLOSURE_SHORT = (
     "from the numbers on this page, not from commission rates. "
     '<a href="/disclosure/">Full disclosure</a>.')
 
+# SEO content pages (question + guide). Every figure on these pages is
+# computed from the CSVs at build time; no prices or rankings are
+# hard-coded, and the usual freshness rules apply (stale badge after
+# 72 hours, price and $/acre hidden after 7 days).
+ANSWER_HALF_ACRE_PATH = "/answers/how-big-robot-mower-for-half-an-acre/"
+GUIDE_CHEAPEST_PATH = "/guides/cheapest-robot-mower-per-acre/"
+NOT_TESTED_NOTE = ("Rankings use published specs and manufacturer-store prices "
+                   "with checked dates. Not hands-on tested.")
+
 def esc(v):
     return html.escape("" if v is None else str(v), quote=True)
 
@@ -890,6 +899,16 @@ rather than estimate it.</p>
                         for a, b in pairs)
         body += (f"<h2>Head-to-head comparisons</h2><ul>{links}</ul>"
                  '<p>Headline numbers in one place: <a href="/key-figures/">key figures</a>.</p>')
+    body += f"""
+<h2>Guides and answers</h2>
+<ul>
+<li><a href="{ANSWER_HALF_ACRE_PATH}">How big a robot mower do I need for half
+an acre?</a> — what rated coverage means and how much headroom to buy.</li>
+<li><a href="{GUIDE_CHEAPEST_PATH}">Cheapest robot mower per acre of
+coverage</a> — the top 10 by $ per rated acre and how the figure is
+computed.</li>
+</ul>
+"""
     qas = [
         ("How much does a robot mower cost per acre?",
          (f"Among {n} models tracked with brand-store prices checked "
@@ -1346,6 +1365,13 @@ criterion (falling back to cheapest priced model where stock is unconfirmed).</c
 <th scope="col">Models qualifying</th></tr>
 {''.join(uc_rows)}
 </table></div></div>
+<h2>Guides and answers</h2>
+<ul>
+<li><a href="{ANSWER_HALF_ACRE_PATH}">How big a robot mower do I need for half
+an acre?</a></li>
+<li><a href="{GUIDE_CHEAPEST_PATH}">Cheapest robot mower per acre of
+coverage</a></li>
+</ul>
 <h2>Machine-readable data</h2>
 <ul>
 <li><a href="/data/products.json">products.json</a> — full dataset (specs, dated prices,
@@ -1362,6 +1388,308 @@ curated map and full ranking in Markdown for AI agents.</li>
                       "/key-figures/", body, fixture,
                       jsonld=[breadcrumb_schema([("Home", "/"), ("Key figures", "/key-figures/")])],
                       updated_label=f"prices checked {checked_txt}")
+
+def _priced_by_value(products):
+    """Models with a visible price, cheapest $/acre first."""
+    return sorted((p for p in products if p.usd_per_acre),
+                  key=lambda p: (p.usd_per_acre, p.name.lower()))
+
+def _stock_phrase(p):
+    if p.in_stock is True: return "in stock at last check"
+    if p.in_stock is False: return "out of stock at last check"
+    return "stock not confirmed at last check"
+
+def _is_modular(p):
+    text = f"{p.name} {p.notes}".lower()
+    return "modular" in text or "core +" in text or "core unit" in text
+
+def build_answer_half_acre(products, fixture, now):
+    uc = next(u for u in USE_CASES if u["slug"] == "half-acre")
+    passing = [p for p in products if uc["filter"](p)]
+    top = _priced_by_value(passing)[:10]
+    checked = latest_checked(products)
+    checked_txt = checked.strftime("%Y-%m-%d") if checked else "recently"
+    half_m2 = 0.5 * M2_PER_ACRE
+    half_sqft = half_m2 * 10.763910416709722
+    if top:
+        best = top[0]
+        best_txt = (f' Among models right-sized for a half acre with a price '
+                    f'verified in the last 7 days, the lowest cost per rated acre '
+                    f'is the <a href="/models/{best.slug}/">{esc(best.name)}</a> at '
+                    f'{fmt_money(best.price_usd)} ({fmt_money(best.usd_per_acre)} per '
+                    f'acre, rated {fmt_acres(best.coverage_acres)}; '
+                    f'{_stock_phrase(best)}).')
+    else:
+        best_txt = (" No right-sized model currently has a price verified in "
+                    "the last 7 days, so no $ per acre figure is shown.")
+    qas = [
+        ("Is a mower rated for exactly 0.5 acre enough for a half-acre lawn?",
+         "Only in favourable conditions. Rated coverage is the manufacturer's "
+         "maximum lawn-size claim, usually assuming an open lawn mowed on "
+         "schedule. A half acre of grass is about "
+         f"{half_sqft:,.0f} sq ft ({half_m2:,.0f} m²); if your grass area is "
+         "close to that and the shape is complex, sloped or split into zones, "
+         "choose a model rated above 0.5 acre so it has headroom."),
+        ("What does rated coverage mean?",
+         "It is the largest lawn size the manufacturer claims the mower can "
+         "maintain, published in acres or square metres (1 acre = "
+         "4,046.8564224 m²; the dataset records which unit each manufacturer "
+         "published). It is a claim under favourable conditions, not a "
+         "measured result, and AcrePerDollar does not hands-on test mowers."),
+        ("Should I measure my whole lot or just the grass?",
+         "Just the grass. House, driveway, paths and beds do not need mowing, "
+         "so a half-acre lot often has well under a half acre of lawn. Size "
+         "the mower to the grass area, then add headroom for shape "
+         "complexity, slopes and heavy growth."),
+        ("Which models are right-sized for a half acre?",
+         f"{uc['criterion']} {len(passing)} of {len(products)} tracked models "
+         f"meet that criterion, and {len(top)} of them with a verified price "
+         "are tabled on this page, cheapest per rated acre first. The full "
+         "list is on the half-acre use-case page."),
+    ]
+    body = f"""
+<h1>How big a robot mower do I need for half an acre?</h1>
+<p class="lede"><strong>Short answer:</strong> for a half acre of grass
+(about {half_sqft:,.0f} sq ft / {half_m2:,.0f} m²), you need a mower
+<em>rated</em> for at least 0.5 acre — and in practice you should buy above
+that minimum. {esc(uc["assumption"])}{best_txt}</p>
+<p class="lede">{esc(NOT_TESTED_NOTE)} Prices below were last checked
+{checked_txt} at manufacturer brand stores; a price checked more than
+72 hours ago is marked stale and a price not verified within 7 days is
+hidden, along with its $ per acre.</p>
+<div class="disclosure">{DISCLOSURE_SHORT}</div>
+
+<h2>What "rated coverage" actually means</h2>
+<p>Rated coverage is the manufacturer's maximum lawn-size claim. Depending on
+the brand it is published in acres or in square metres; we convert at
+1 acre = 4,046.8564224 m² and record which unit the manufacturer published
+(see <a href="/methodology/">methodology</a>). Treat the rating as a ceiling,
+not a promise: it generally assumes an open, reasonably flat lawn mowed on
+schedule in normal growing conditions.</p>
+<ul>
+<li><strong>Shape and passages:</strong> narrow corridors, separated zones and
+many obstacles waste travel time, so effective capacity falls below the
+rating.</li>
+<li><strong>Slope:</strong> steep areas slow every mower and some ratings
+assume mostly flat ground; compare the maximum slope column, not just
+coverage.</li>
+<li><strong>Growth and missed days:</strong> heavy spring growth or a mower
+that sits out rain for several days needs spare daily throughput to catch
+up.</li>
+<li><strong>Throughput:</strong> cutting width and runtime per charge decide
+how many hours a day the mower must run to hold its rated area. A wide deck
+rated for 1 acre finishes a half acre far sooner than a narrow deck rated
+for exactly 0.5 acre.</li>
+</ul>
+
+<h2>How to size it</h2>
+<ol>
+<li>Measure the grass you actually mow, not the whole lot.</li>
+<li>If that is close to a full half acre, or the yard is complex, sloped or
+split into zones, pick from the upper part of the right-sized range
+(rated toward 1.0 acre) rather than an exact 0.5 acre match.</li>
+<li>Check the constraints the coverage number hides: maximum slope,
+navigation type (RTK/GPS, vision or LiDAR coverage at your address, or a
+boundary wire), and what is included in the box.</li>
+<li>Then compare value: $ per rated acre = brand-store price ÷ rated
+coverage in acres. Oversizing past about double your grass area usually
+buys capacity you will never use, so the cheapest acre overall is not
+automatically the right buy for a half acre — see the
+<a href="{GUIDE_CHEAPEST_PATH}">cheapest robot mower per acre guide</a> for
+why.</li>
+</ol>
+
+<h2>Right-sized models, cheapest per rated acre first</h2>
+<p>Criterion: {esc(uc["criterion"])} {len(passing)} of {len(products)} tracked
+models qualify; the table shows the {len(top)} cheapest per rated acre among
+those with a price verified in the last 7 days. Stock status is shown where
+the brand store confirmed it. Full list:
+<a href="/for/half-acre/">robot mowers for a half-acre yard</a>.</p>
+"""
+    if top:
+        body += ranking_table(
+            top, caption="Robot mowers right-sized for a half-acre lawn "
+                         "(rated 0.5–1.0 acre), ranked by $ per rated acre")
+    else:
+        body += ('<div class="empty">No right-sized model has a price verified '
+                 'in the last 7 days.</div>')
+    body += f"""
+<p class="muted">{esc(NOT_TESTED_NOTE)} Rated coverage, slope and runtime are
+manufacturer claims; if a manufacturer overstates them, the table inherits
+the error.</p>
+{faq_html(qas)}
+<p>Related: <a href="/for/half-acre/">half-acre use-case ranking</a> ·
+<a href="{GUIDE_CHEAPEST_PATH}">cheapest robot mower per acre</a> ·
+<a href="/">full $ per acre ranking</a> ·
+<a href="/methodology/">methodology</a></p>
+"""
+    return page_shell(
+        "How big a robot mower do I need for half an acre? — AcrePerDollar",
+        f"For a half acre of grass (about {half_sqft:,.0f} sq ft) you need a "
+        "mower rated for at least 0.5 acre, with headroom. What rated coverage "
+        f"means, how to size it, and the {len(top)} cheapest right-sized models "
+        f"per rated acre, prices checked {checked_txt}. Not hands-on tested.",
+        ANSWER_HALF_ACRE_PATH, body, fixture,
+        jsonld=[breadcrumb_schema([("Home", "/"),
+                                   ("How big a robot mower for half an acre?",
+                                    ANSWER_HALF_ACRE_PATH)]),
+                item_list_schema("Robot mowers right-sized for a half-acre lawn, "
+                                 "ranked by $ per rated acre", top),
+                faq_schema(qas)],
+        updated_label=f"prices checked {checked_txt}")
+
+def build_guide_cheapest(products, fixture, now):
+    priced = _priced_by_value(products)
+    top = priced[:10]
+    checked = latest_checked(products)
+    checked_txt = checked.strftime("%Y-%m-%d") if checked else "recently"
+    month_txt = now.strftime("%b %Y")
+    title = f"Cheapest robot mower per acre of coverage ({month_txt})"
+    if top:
+        best = top[0]
+        best_txt = (f'the <a href="/models/{best.slug}/">{esc(best.name)}</a> at '
+                    f'{fmt_money(best.usd_per_acre)} per rated acre '
+                    f'({fmt_money(best.price_usd)} for {fmt_acres(best.coverage_acres)} '
+                    f'rated; {_stock_phrase(best)})')
+        example_txt = (f'Worked example from the table: {fmt_money(best.price_usd)} ÷ '
+                       f'{fmt_acres(best.coverage_acres)} = '
+                       f'{fmt_money(best.usd_per_acre)} per acre.')
+        cov_lo = min(p.coverage_acres for p in top)
+        cov_hi = max(p.coverage_acres for p in top)
+        n_oos = sum(1 for p in top if p.in_stock is False)
+        n_unknown = sum(1 for p in top if p.in_stock is None)
+        stock_txt = (f'Of the {len(top)} models tabled, {n_oos} were out of stock '
+                     f'and {n_unknown} had unconfirmed stock at last check, so '
+                     'confirm availability on the store page before treating a '
+                     'figure as buyable.')
+    else:
+        best_txt = "no model currently has a price verified in the last 7 days"
+        example_txt = ""
+        cov_lo = cov_hi = None
+        stock_txt = ""
+    in_stock = [p for p in priced if p.in_stock is True]
+    if in_stock:
+        bs = in_stock[0]
+        stock_best_txt = (f' The cheapest per acre confirmed in stock is the '
+                          f'<a href="/models/{bs.slug}/">{esc(bs.name)}</a> at '
+                          f'{fmt_money(bs.usd_per_acre)} per acre '
+                          f'({fmt_money(bs.price_usd)}, rated '
+                          f'{fmt_acres(bs.coverage_acres)}).')
+    elif priced:
+        stock_best_txt = (" No priced model was confirmed in stock at last check, "
+                          "so treat the table as a value ranking, not a shopping list.")
+    else:
+        stock_best_txt = ""
+    modular = [p for p in top if _is_modular(p)]
+    if modular:
+        modular_items = "".join(
+            f'<li><a href="/models/{p.slug}/">{esc(p.name)}</a> — '
+            f'{fmt_money(p.price_usd)} is the combined price recorded in the '
+            f'dataset ({esc(p.notes)}), so its {fmt_money(p.usd_per_acre)} per '
+            f'acre uses that combined figure, not a module-only price.</li>'
+            for p in modular)
+        modular_txt = (f"<p>Modular platforms in this table are counted at their "
+                       f"combined system price:</p><ul>{modular_items}</ul>"
+                       "<p>If you already own the base unit, your incremental "
+                       "cost would be lower than shown; if you do not, the "
+                       "combined price is the honest comparison against "
+                       "all-in-one mowers.</p>")
+    else:
+        modular_txt = ("<p>Modular platforms (a base/core unit plus a mower "
+                       "module) are counted at their combined system price "
+                       "wherever they appear, never at a module-only price, "
+                       "so they compare honestly against all-in-one mowers.</p>")
+    qas = [
+        ("How is cost per acre calculated?",
+         "$ per acre = manufacturer brand-store price ÷ rated coverage in "
+         "acres. Coverage published in square metres is converted at "
+         "1 acre = 4,046.8564224 m². Lower is better. "
+         + (example_txt if example_txt else
+            "No model currently has a verified price, so no figure is shown.")),
+        ("Why do large-coverage mowers dominate the cheapest-per-acre list?",
+         "Navigation hardware (RTK, cameras, LiDAR, motors) is largely a "
+         "fixed cost, so cost per acre falls as rated coverage rises. That "
+         "also means the cheapest acre usually means buying far more "
+         "coverage than a small or half-acre lawn needs."),
+        ("Are modular mowers priced fairly in this ranking?",
+         "Yes: modular systems are counted at the combined base-unit plus "
+         "mower-module price recorded in the dataset, not the module alone. "
+         "The page lists any modular model in the table with its recorded "
+         "price basis."),
+        ("How fresh are these prices?",
+         f"Prices were last checked {checked_txt} at manufacturer brand "
+         "stores. A price checked more than 72 hours ago is marked stale, "
+         "and a price not verified within 7 days is hidden along with its "
+         "$ per acre, so a model can drop out of this table between checks. "
+         "Specs are manufacturer-published; products are not hands-on tested."),
+    ]
+    body = f"""
+<h1>{esc(title)}</h1>
+<p class="lede"><strong>Short answer:</strong> of {len(products)} robot mowers
+tracked, {len(priced)} have a brand-store price verified in the last 7 days,
+and the cheapest per rated acre is {best_txt}.{stock_best_txt}</p>
+<p class="lede">{esc(NOT_TESTED_NOTE)} Prices were last checked {checked_txt}
+at manufacturer brand stores (never Amazon or other retailers).</p>
+<div class="disclosure">{DISCLOSURE_SHORT}</div>
+
+<h2>The formula</h2>
+<div class="assump">
+<p><code>$ / acre = brand-store price ÷ rated coverage in acres</code></p>
+<ul>
+<li>Rated coverage is the manufacturer's maximum lawn-size claim, published
+in acres or square metres; conversion is 1 acre = 4,046.8564224 m² and the
+dataset records which unit each manufacturer published
+(<a href="/methodology/">methodology</a>).</li>
+<li>{esc(example_txt)}</li>
+<li>A price checked more than 72 hours ago is marked
+<span class="badge stale">stale</span>; a price not verified within 7 days is
+hidden, including its $ per acre. Sale prices count while they are the
+brand-store price; the store page is always the final word.</li>
+</ul>
+</div>
+{modular_txt}
+
+<h2>Top {len(top)} cheapest per rated acre</h2>
+"""
+    if top:
+        body += ranking_table(
+            top, caption=f"Cheapest robot mowers per rated acre of coverage "
+                         f"({month_txt}), brand-store prices checked {checked_txt}")
+        body += f"""
+<p>{esc(stock_txt)} Rated coverage in this table runs from
+{fmt_acres(cov_lo)} to {fmt_acres(cov_hi)}: the cheapest acre is bought by
+buying coverage in bulk. That is good value only if your lawn can use it —
+for a half acre, a right-sized model usually costs less in total even at a
+higher $ per acre (see
+<a href="{ANSWER_HALF_ACRE_PATH}">how big a robot mower you need for half an
+acre</a>). Also check what is in the box before comparing totals: RTK
+reference stations, garages and 4G modules are sometimes separate purchases,
+and a low $ per acre on an out-of-stock or sale price may not be buyable
+today.</p>
+"""
+    else:
+        body += ('<div class="empty">No tracked model has a price verified in '
+                 'the last 7 days.</div>')
+    body += f"""
+<p class="muted">{esc(NOT_TESTED_NOTE)} Rated coverage is a manufacturer
+claim under favourable conditions, not a measured result.</p>
+{faq_html(qas)}
+<p>Related: <a href="/">full $ per acre ranking</a> ·
+<a href="/key-figures/">key figures</a> ·
+<a href="{ANSWER_HALF_ACRE_PATH}">sizing for half an acre</a> ·
+<a href="/methodology/">methodology</a></p>
+"""
+    return page_shell(
+        title + " — AcrePerDollar",
+        f"The {len(top)} cheapest robot mowers per rated acre of coverage "
+        f"({month_txt}): $ per acre = brand-store price ÷ rated coverage, "
+        f"prices checked {checked_txt}, modular systems at combined price. "
+        "Not hands-on tested.",
+        GUIDE_CHEAPEST_PATH, body, fixture,
+        jsonld=[breadcrumb_schema([("Home", "/"), (title, GUIDE_CHEAPEST_PATH)]),
+                item_list_schema(title, top),
+                faq_schema(qas)],
+        updated_label=f"prices checked {checked_txt}")
 
 def build_methodology(fixture):
     uc_rows = "".join(
@@ -2123,6 +2451,12 @@ def build_llms_txt(products, fixture, uk_products=None):
         f"- [Key figures]({BASE_URL}/key-figures/): headline numbers in one place — "
         "cheapest per acre overall and in stock, best value by use case, with check "
         "date. Start here when citing a single figure.",
+        f"- [How big a robot mower do I need for half an acre?]({BASE_URL}{ANSWER_HALF_ACRE_PATH}): "
+        "what rated coverage means, headroom guidance, and right-sized models "
+        "cheapest per rated acre first.",
+        f"- [Cheapest robot mower per acre of coverage]({BASE_URL}{GUIDE_CHEAPEST_PATH}): "
+        "top 10 by $ per rated acre with the formula; modular systems counted "
+        "at combined system price.",
         f"- [Methodology]({BASE_URL}/methodology/): $ per acre formula, acre/m² "
         "conversion, price freshness rules, use-case criteria, what the site does not do.",
         f"- [Affiliate disclosure]({BASE_URL}/disclosure/): how the site earns money "
@@ -2312,6 +2646,12 @@ def main(argv=None):
         pages.append((path, data_date, {"us": path}))
     write_page(args.out, "/key-figures/", build_key_figures(us_products, fixture, now))
     pages.append(("/key-figures/", data_date, {"us": "/key-figures/"}))
+    write_page(args.out, ANSWER_HALF_ACRE_PATH,
+               build_answer_half_acre(us_products, fixture, now))
+    pages.append((ANSWER_HALF_ACRE_PATH, data_date, {"us": ANSWER_HALF_ACRE_PATH}))
+    write_page(args.out, GUIDE_CHEAPEST_PATH,
+               build_guide_cheapest(us_products, fixture, now))
+    pages.append((GUIDE_CHEAPEST_PATH, data_date, {"us": GUIDE_CHEAPEST_PATH}))
     write_page(args.out, "/methodology/", build_methodology(fixture))
     pages.append(("/methodology/", now,
                   {"us": "/methodology/", "uk": "/uk/methodology/"}))
