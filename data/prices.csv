@@ -168,3 +168,69 @@ robomow-rs622,us,USD,,Robomow manufacturer specifications (older RS series),http
 robomow-rs630,us,USD,,Robomow manufacturer specifications (older RS series),https://www.robomow.com/,2026-12-18T03:18:00Z,,,,,,
 segway-navimow-h500e,us,USD,,Segway Navimow user manual specifications,https://segwaynavimow.zendesk.com/hc/en-us/articles/53578052471449--Navimow-H1-What-is-the-lawn-area-coverage-for-different-product-models-in-the-Navimow-H1-series,2026-12-18T03:18:00Z,,,,,,
 segway-navimow-h1500e,us,USD,,Segway Navimow user manual specifications,https://segwaynavimow.zendesk.com/hc/en-us/articles/53578052471449--Navimow-H1-What-is-the-lawn-area-coverage-for-different-product-models-in-the-Navimow-H1-series,2026-12-18T03:18:00Z,,,,,,
+stiga-a-6v,de,EUR,999,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 6v,,
+stiga-a-6v,fr,EUR,999,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 6v,,
+stiga-a-6v,es,EUR,999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 6v,,
+stiga-a-8v,de,EUR,1199,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 8v,,
+stiga-a-8v,fr,EUR,1199,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 8v,,
+stiga-a-8v,es,EUR,1199,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 8v,,
+stiga-a-10v,de,EUR,1399,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 10v,,
+stiga-a-10v,fr,EUR,1399,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 10v,,
+stiga-a-10v,es,EUR,1399,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 10v,,
+stiga-a-15v,de,EUR,1699,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,,,,A 15v,,
+stiga-a-15v,fr,EUR,1699,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,,,,A 15v,,
+stiga-a-15v,es,EUR,1699,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 15v,,
+stiga-a-25v,de,EUR,2499,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 25v,,
+stiga-a-25v,fr,EUR,2499,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 25v,,
+stiga-a-25v,es,EUR,2499,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 25v,,
+stiga-a-50v,de,EUR,3299,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 50v,,
+stiga-a-50v,fr,EUR,3299,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 50v,,
+stiga-a-50v,es,EUR,3299,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 50v,,
+stiga-a-100v,de,EUR,4999,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 100v,,
+stiga-a-100v,fr,EUR,4999,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 100v,,
+stiga-a-100v,es,EUR,4999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 100v,,
+stiga-a-140v,de,EUR,6999,STIGA DE store,https://www.stiga.com/de/produkte/maehen/roboter.html,2026-12-19T08:10:00Z,True,,,A 140v,,
+stiga-a-140v,fr,EUR,6999,STIGA FR store,https://www.stiga.com/fr/produits-finis/tondre/robots-tondeuses,2026-12-19T08:09:00Z,True,,,A 140v,,
+stiga-a-140v,es,EUR,6999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 140v,,
+stiga-a-6v,uk,GBP,999,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 6v,,
+stiga-a-8v,uk,GBP,1099,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 8v,,
+stiga-a-10v,uk,GBP,1399,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 10v,,
+stiga-a-25v,uk,GBP,2499,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 25v,,
+stiga-a-50v,uk,GBP,3399,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 50v,,
+stiga-a-100v,uk,GBP,4199,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,,,,A 100v,,Sale price below RRP at check
+stiga-a-140v,uk,GBP,4999,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 140v,,Sale price below RRP at check
+stiga-a-4,es,EUR,999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 4,,
+stiga-a-300,es,EUR,1199,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 300,,
+stiga-a-500,es,EUR,1699,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 500,,
+stiga-a-8,es,EUR,1499,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 8,,
+stiga-a-750,es,EUR,1999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 750,,
+stiga-a-1000,es,EUR,2499,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 1000,,
+stiga-a-1500,es,EUR,2999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 1500,,
+stiga-a-3000,es,EUR,3999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 3000,,
+stiga-a-5000,es,EUR,4999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 5000,,
+stiga-a-7500,es,EUR,5999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 7500,,
+stiga-a-10000,es,EUR,6999,STIGA ES store,https://www.stiga.com/es/productos/corte-de-cesped/robots-cortacespedes.html,2026-12-19T08:09:00Z,,,,A 10000,,
+stiga-a-4,uk,GBP,1069,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 4,,
+stiga-a-8,uk,GBP,1199,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 8,,
+stiga-a-750,uk,GBP,1929,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 750,,
+stiga-a-1000,uk,GBP,2649,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 1000,,
+stiga-a-1500,uk,GBP,2769,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 1500,,
+stiga-a-5000,uk,GBP,4599,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 5000,,
+stiga-a-10000,uk,GBP,6199,STIGA UK store,https://www.stiga.com/uk/products/mowing/robot.html,2026-12-19T08:10:00Z,True,,,A 10000,,
+einhell-freelexo-500,de,EUR,452.95,Einhell DE store,https://www.einhell.de/p/3413935-freelexo-500,2026-12-19T08:11:00Z,False,,,,,Incl. VAT; Einhell online shop ordering was unavailable at check
+einhell-freelexo-550-kit,de,EUR,799.95,Einhell DE store,https://www.einhell.de/p/3413965-freelexo-550-kit,2026-12-19T08:11:00Z,False,,,,,Incl. VAT; Einhell online shop ordering was unavailable at check
+einhell-freelexo-1200-lcd-bt,de,EUR,849.95,Einhell DE store,https://www.einhell.de/p/4326368-freelexo-1200-lcd-bt,2026-12-19T08:11:00Z,False,,,,,Incl. VAT; Einhell online shop ordering was unavailable at check
+einhell-freelexo-cam-350,de,EUR,779.95,Einhell DE store,https://www.einhell.de/p/3413992-freelexo-cam-350/,2026-12-19T08:11:00Z,,,,,,Incl. VAT
+einhell-freelexo-cam-500,de,EUR,649.95,Einhell DE store,https://www.einhell.de/p/3413991-freelexo-cam-500,2026-12-19T08:11:00Z,,,,,,Incl. VAT
+einhell-rsm5-850,de,EUR,849.95,Einhell DE store,https://www.einhell.de/p/3414056-rsm5-850/,2026-12-19T08:11:00Z,False,,,,,Incl. VAT; Einhell online shop ordering was unavailable at check
+einhell-rsm5-1100,de,EUR,999.95,Einhell DE store,https://www.einhell.de/p/3414061-rsm5-1100/,2026-12-19T08:11:00Z,False,,,,,Incl. VAT; Einhell online shop ordering was unavailable at check
+scheppach-rrma300-black,de,EUR,219.99,Scheppach DE store,https://www.scheppach.com/maehroboter-rrma300-scheppach-black-16cm-schnittbreite-20-50mm-schnitthoehe-300m-flaechenleistung-regensensor-25-steigung,2026-12-19T08:09:00Z,True,,,,,Deliverable in 1-3 working days at check
+scheppach-robocut-xl600,de,EUR,449.99,Scheppach DE store,https://www.scheppach.com/maehroboter-robocut-xl600-scheppach-600-qm-18cm-schnittbreite-20-60-mm-schnitthoehe-regensensor/,2026-12-19T08:09:00Z,,,,,,
+practixx-px-rrm-600wi,de,EUR,249.99,Scheppach DE store,https://www.scheppach.com/maehroboter-px-rrm-600wi-practixx-600-qm-18cm-schnittbreite-20-60-mm-schnitthoehe-regensensor,2026-12-19T08:09:00Z,,,,,,Listed as from-price
+scheppach-robocut-l500,de,EUR,449.99,Scheppach DE store,https://shop.scheppach.com/Scheppach-RoboCut-L500-vernetzter-Rasenmaeherroboter-400m2-mit-Ladestation-Bis-zu-400-m2-Regensensor-WLAN-und-BT/59130019944,2026-12-19T08:09:00Z,False,,,,,Regular price; B-stock listed separately at 379.99
+scheppach-robocut-xxl900,de,EUR,599.99,Scheppach DE store,https://shop.scheppach.com/scheppach-maehroboter-robocut-xxl900-bis-zu-900-qm-18cm-schnittbreite-20-60mm-schnitthoehe-wifi,2026-12-19T08:09:00Z,False,,,,,B-stock listed separately at 549.99
+scheppach-rlm500,de,EUR,599,Scheppach DE store,https://shop.scheppach.com/Maehroboter-RLM500-Scheppach-400-qm2-18cm-Schnittbreite-20-60-mm-Schnitthoehe-Regensensor/5913001917,2026-12-19T08:09:00Z,False,,,,,
+cobra-mowbot-800,uk,GBP,638.99,Cobra Garden UK store,https://cobragarden.co.uk/lawnmower-range/mowbot-range/?page=1,2026-12-19T08:11:00Z,,,,,,Sale price; was 702.99; colour variants 800SG/800MG/800MR
+cobra-mowbot-1200,uk,GBP,749.99,Cobra Garden UK store,https://cobragarden.co.uk/lawnmower-range/mowbot-range/?page=1,2026-12-19T08:11:00Z,,,,,,Sale price; was 816.99; Midnight Black; colour variants 780.99
+cobra-mowbot-800x-rtk,uk,GBP,769.99,Cobra Garden UK store,https://cobragarden.com/mowbot-800x-rtk/,2026-12-19T08:11:00Z,True,,,,,Sale price; was 819.99
+cobra-mowbot-1500x-rtk,uk,GBP,899.99,Cobra Garden UK store,https://cobragarden.com/mowbot-1500x-rtk/,2026-12-19T08:11:00Z,True,,,,,Sale price; was 949.99

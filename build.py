@@ -276,6 +276,11 @@ def load_products(csv_path, now, prices_path=None):
         if p.price_usd is not None and p.price_checked_at is None:
             warnings.append(f"{p.slug}: price without price_checked_at, price hidden")
         products.append(p)
+    # Regional-only models (offers exist but none in a published region)
+    # stay in the data for future regional sections and must not appear
+    # on the published (US) site.
+    products = [p for p in products
+                if not p.offers or any(r in p.offers for r in PUBLISHED_REGIONS)]
     for model_id in sorted(set(offers_by_model) - seen_model_ids):
         warnings.append(f"prices: model_id {model_id!r} not in products.csv")
     products.sort(key=lambda p: (p.usd_per_acre is None, p.usd_per_acre or 0, p.name.lower()))
