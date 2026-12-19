@@ -17,16 +17,20 @@ M2_PER_ACRE = 4046.8564224
 STALE_AFTER = timedelta(hours=72)
 HIDE_AFTER = timedelta(days=7)
 
-# Regional offers (phase 0 of the regional link split, 2026-12-19):
-# prices.csv holds one row per model x region. Only "us" is published
-# today; other regions exist in the schema so approvals can add rows
-# without touching US prices/links. Region sections (/uk/, /de/, ...)
-# are built only once a region meets the publication bar (see
+# Regional offers (regional link split, 2026-12-19):
+# prices.csv holds one row per model x region. "us" (root URLs) and
+# "uk" (/uk/ section, published 2026-12-19 ahead of affiliate approval
+# per Park's instruction; links go to price_url until approval) are
+# published. Other regions exist in the schema so approvals can add
+# rows without touching US/UK prices/links; their sections are built
+# only once a region meets the publication bar (see
 # regional-link-design-20261219.md). US keeps the root URLs.
 DEFAULT_REGION = "us"
 REGIONS = {
-    "us": {"lang": "en", "hreflang": "en-US", "currency": "USD", "symbol": "$"},
-    "uk": {"lang": "en-GB", "hreflang": "en-GB", "currency": "GBP", "symbol": "£"},
+    "us": {"lang": "en", "hreflang": "en-US", "currency": "USD", "symbol": "$",
+           "prefix": "", "label": "US", "locale": "en_US"},
+    "uk": {"lang": "en-GB", "hreflang": "en-GB", "currency": "GBP", "symbol": "£",
+           "prefix": "/uk", "label": "UK", "locale": "en_GB"},
     "de": {"lang": "de", "hreflang": "de-DE", "currency": "EUR", "symbol": "€"},
     "fr": {"lang": "fr", "hreflang": "fr-FR", "currency": "EUR", "symbol": "€"},
     "nl": {"lang": "nl", "hreflang": "nl-NL", "currency": "EUR", "symbol": "€"},
@@ -35,7 +39,7 @@ REGIONS = {
     "ca": {"lang": "en-CA", "hreflang": "en-CA", "currency": "CAD", "symbol": "$"},
     "au": {"lang": "en-AU", "hreflang": "en-AU", "currency": "AUD", "symbol": "$"},
 }
-PUBLISHED_REGIONS = ["us"]
+PUBLISHED_REGIONS = ["us", "uk"]
 
 USE_CASES = [
     {"slug": "small-yard", "name": "Small Yard (1/4 Acre)",
@@ -276,11 +280,10 @@ def load_products(csv_path, now, prices_path=None):
         if p.price_usd is not None and p.price_checked_at is None:
             warnings.append(f"{p.slug}: price without price_checked_at, price hidden")
         products.append(p)
-    # Regional-only models (offers exist but none in a published region)
-    # stay in the data for future regional sections and must not appear
-    # on the published (US) site.
-    products = [p for p in products
-                if not p.offers or any(r in p.offers for r in PUBLISHED_REGIONS)]
+    # All models are returned; main() derives each published region's
+    # list (a model appears in a region only if it has an offer there,
+    # except offer-less models which stay on the US site as before).
+    # Regional-only models for unpublished regions appear nowhere.
     for model_id in sorted(set(offers_by_model) - seen_model_ids):
         warnings.append(f"prices: model_id {model_id!r} not in products.csv")
     products.sort(key=lambda p: (p.usd_per_acre is None, p.usd_per_acre or 0, p.name.lower()))
@@ -320,6 +323,92 @@ def data_attrs(p):
             f'data-wirefree="{1 if p.wire_free else 0}" data-stock="{1 if p.in_stock else 0}" '
             f'data-name="{esc(p.name.lower())}"')
 
+# --- Regional (UK) helpers -------------------------------------------------
+# UK metric: £ per 100 m² of rated coverage (UK models are rated in m²
+# by their manufacturers). Computed inside GBP only; the only conversion
+# is unit conversion (m²/acre, cm/in, kg/lb), never currency.
+
+def region_prefix(region):
+    return REGIONS[region].get("prefix", f"/{region}")
+
+def region_products(products, region):
+    """Models shown in a region: those with an offer there. Offer-less
+    models stay on the US site only (legacy behaviour)."""
+    if region == DEFAULT_REGION:
+        return [p for p in products if not p.offers or region in p.offers]
+    return [p for p in products if region in p.offers]
+
+def display_name(p, region):
+    offer = p.offer_for(region)
+    if offer and offer.local_model_name:
+        return f"{p.brand} {offer.local_model_name}".strip()
+    return p.name
+
+def gbp_per_100m2(p):
+    offer = p.offer_for("uk")
+    if offer and offer.price_visible and p.coverage_m2:
+        return offer.price / (p.coverage_m2 / 100.0)
+    return None
+
+def sort_uk(products):
+    return sorted(products,
+                  key=lambda p: (gbp_per_100m2(p) is None,
+                                 gbp_per_100m2(p) or 0, p.name.lower()))
+
+def fmt_gbp(v):
+    if v is None: return "—"
+    return f"£{v:,.0f}" if float(v).is_integer() else f"£{v:,.2f}"
+
+def fmt_date_gb(dt):
+    return dt.strftime("%d %b %Y").lstrip("0") if dt else "not checked"
+
+def checked_label_gb(offer):
+    if not offer or not offer.price_checked_at: return "not checked"
+    return (fmt_date_gb(offer.price_checked_at)
+            + offer.price_checked_at.strftime(", %H:%M UTC"))
+
+def latest_checked_region(products, region):
+    d = [p.offers[region].price_checked_at for p in products
+         if region in p.offers and p.offers[region].price_checked_at]
+    return max(d) if d else None
+
+def uk_price_cell(p):
+    offer = p.offer_for("uk")
+    url = esc(offer.store_url) if offer else ""
+    if not offer or not offer.price_visible:
+        if url:
+            return (f'<a class="btn" href="{url}" rel="sponsored nofollow noopener" target="_blank">Check price</a>'
+                    f'<div class="sub">price not verified in 7 days</div>')
+        return '<span class="muted">Check price</span>'
+    badge = ' <span class="badge stale">stale</span>' if offer.price_state == "stale" else ""
+    stock = ' <span class="badge oos">out of stock</span>' if offer.in_stock is False else ""
+    price = fmt_gbp(offer.price)
+    main = (f'<a class="price" href="{url}" rel="sponsored nofollow noopener" target="_blank">{price}</a>'
+            if url else f'<span class="price">{price}</span>')
+    source = esc(offer.price_source) if offer.price_source else "brand store"
+    return (f'{main}{badge}{stock}<div class="sub">{source} · incl. VAT · '
+            f'checked {checked_label_gb(offer)}</div>')
+
+def disclosure_short(region):
+    if region == DEFAULT_REGION:
+        return DISCLOSURE_SHORT
+    return ("Disclosure: links to brand stores may be affiliate links. If you buy through "
+            "one, we may earn a commission at no extra cost to you. Rankings are computed "
+            "from the numbers on this page, not from commission rates. "
+            f'<a href="{region_prefix(region)}/disclosure/">Full disclosure</a>.')
+
+def alternates_for(region_paths):
+    """hreflang alternates for the region counterparts that exist.
+    region_paths: {region: path or None}. x-default is the US page."""
+    out = []
+    for region in PUBLISHED_REGIONS:
+        path = region_paths.get(region)
+        if path:
+            out.append((REGIONS[region]["hreflang"], path))
+    if region_paths.get(DEFAULT_REGION):
+        out.append(("x-default", region_paths[DEFAULT_REGION]))
+    return out
+
 CSS = """
 :root{--bg:#fff;--fg:#1a1d21;--muted:#5b6470;--line:#dfe3e8;--card:#f6f8fa;
 --accent:#0b5cad;--badge:#fff3cd;--badge-fg:#664d03;--oos:#f8d7da;--oos-fg:#842029}
@@ -338,6 +427,8 @@ gap:8px 20px;align-items:baseline}
 nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 nav a{color:var(--muted);text-decoration:none}
 nav a:hover{color:var(--accent);text-decoration:underline}
+nav.regions{margin-left:auto;font-size:14px;color:var(--muted)}
+nav.regions strong{color:var(--fg)}
 h1{font-size:26px;line-height:1.25;margin:8px 0 10px}
 h2{font-size:19px;margin:28px 0 8px}
 p{margin:8px 0}
@@ -558,26 +649,56 @@ def resolve_comparisons(products):
     by_id = {p.model_id: p for p in products}
     return [(by_id[a], by_id[b]) for a, b in COMPARISONS if a in by_id and b in by_id]
 
-def page_shell(title, description, path, body, fixture=False, jsonld=None, updated_label=None):
+def page_shell(title, description, path, body, fixture=False, jsonld=None,
+               updated_label=None, region=DEFAULT_REGION, region_paths=None):
+    """region_paths maps each published region to this page's counterpart
+    path there (or None/absent if it does not exist); it drives hreflang
+    alternates and the US | UK country switcher. No IP redirect."""
     canonical = BASE_URL + path
+    cfg = REGIONS[region]
+    prefix = region_prefix(region)
     robots = '<meta name="robots" content="noindex">\n' if fixture else ""
     banner = ('<div class="fixture-banner">FIXTURE DATA — fake models for build testing. '
               'Do not publish.</div>') if fixture else ""
-    nav_use = "".join(f'<a href="/for/{uc["slug"]}/">{esc(uc["name"])}</a>' for uc in USE_CASES)
+    if region_paths is None:
+        region_paths = {region: path}
+    hreflang = "".join(
+        f'<link rel="alternate" hreflang="{hl}" href="{BASE_URL}{p}">\n'
+        for hl, p in alternates_for(region_paths))
+    switcher_parts = []
+    for r in ([region] if fixture else PUBLISHED_REGIONS):
+        label = REGIONS[r]["label"]
+        if r == region:
+            switcher_parts.append(f'<strong aria-current="true">{label}</strong>')
+        else:
+            target = region_paths.get(r) or (region_prefix(r) + "/")
+            switcher_parts.append(f'<a href="{target}" hreflang="{REGIONS[r]["hreflang"]}">{label}</a>')
+    switcher = ('<nav class="regions" aria-label="Country">'
+                + " | ".join(switcher_parts) + "</nav>")
+    if region == DEFAULT_REGION:
+        nav_use = "".join(f'<a href="/for/{uc["slug"]}/">{esc(uc["name"])}</a>' for uc in USE_CASES)
+        nav = (f'<a href="/">Ranking</a>\n{nav_use}\n'
+               '<a href="/key-figures/">Key Figures</a>\n'
+               '<a href="/methodology/">Methodology</a>\n'
+               '<a href="/disclosure/">Disclosure</a>')
+    else:
+        nav = (f'<a href="{prefix}/">Ranking</a>\n'
+               f'<a href="{prefix}/methodology/">Methodology</a>\n'
+               f'<a href="{prefix}/disclosure/">Disclosure</a>')
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{cfg["lang"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{canonical}">
-<meta property="og:type" content="website">
+{hreflang}<meta property="og:type" content="website">
 <meta property="og:site_name" content="AcrePerDollar">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="{cfg["locale"]}">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
@@ -586,24 +707,21 @@ def page_shell(title, description, path, body, fixture=False, jsonld=None, updat
 <body>
 {banner}
 <header><div class="wrap">
-<a class="logo" href="/">Acre<span>Per</span>Dollar</a>
+<a class="logo" href="{prefix}/">Acre<span>Per</span>Dollar</a>
 <nav>
-<a href="/">Ranking</a>
-{nav_use}
-<a href="/key-figures/">Key Figures</a>
-<a href="/methodology/">Methodology</a>
-<a href="/disclosure/">Disclosure</a>
+{nav}
 </nav>
+{switcher}
 </div></header>
 <main class="wrap">
 {body}
 <footer>
 {f'<p>Last updated: {esc(updated_label)}. Prices are brand-store snapshots; a price not verified within 7 days is hidden.</p>' if updated_label else ''}
-<p>{DISCLOSURE_SHORT}</p>
+<p>{disclosure_short(region)}</p>
 <p>Prices are from manufacturer brand stores and are shown with the time they were last
 checked. Prices change often; the store page is the final word. Specs come from
 manufacturer spec sheets. We do not hands-on test these products — see
-<a href="/methodology/">methodology</a>.</p>
+<a href="{prefix}/methodology/">methodology</a>.</p>
 <p>© AcrePerDollar · <a href="/sitemap.xml">Sitemap</a> ·
 <a href="/llms.txt">llms.txt</a> · <a href="/data/products.json">Data (JSON)</a></p>
 </footer>
@@ -826,7 +944,8 @@ rather than estimate it.</p>
         jsonld=[website_schema(),
                 item_list_schema("Robot mowers ranked by dollars per rated acre", products),
                 dataset, faq_schema(qas)],
-        updated_label=f"prices checked {checked.strftime('%Y-%m-%d')}" if checked else None)
+        updated_label=f"prices checked {checked.strftime('%Y-%m-%d')}" if checked else None,
+        region_paths={"us": "/", "uk": "/uk/"})
 
 def build_use_case(uc, products, fixture, now):
     passing = [p for p in products if uc["filter"](p)]
@@ -1037,11 +1156,15 @@ are computed</a></p>
             offer["priceValidUntil"] = (p.price_checked_at + HIDE_AFTER).strftime("%Y-%m-%d")
         product["offers"] = offer
     title_price = f" ({fmt_money(p.price_usd)})" if p.price_visible else ""
+    region_paths = {"us": f"/models/{p.slug}/"}
+    if "uk" in p.offers:
+        region_paths["uk"] = f"/uk/models/{p.slug}/"
     return page_shell(f"{p.name}{title_price} — $ per Acre — AcrePerDollar", desc,
                       f"/models/{p.slug}/", body, fixture,
                       jsonld=[breadcrumb_schema([("Home", "/"), (p.name, f"/models/{p.slug}/")])]
                              + ([product] if p.price_visible else []),
-                      updated_label=f"price checked {checked_label(p)}")
+                      updated_label=f"price checked {checked_label(p)}",
+                      region_paths=region_paths)
 
 def _winner(a, b, fn, lower=True):
     va, vb = fn(a), fn(b)
@@ -1353,7 +1476,8 @@ attribution should not imply endorsement.</p>
                       "use-case criteria.",
                       "/methodology/", body, fixture,
                       jsonld=[breadcrumb_schema([("Home", "/"), ("Methodology", "/methodology/")]),
-                              faq_schema(qas)])
+                              faq_schema(qas)],
+                      region_paths={"us": "/methodology/", "uk": "/uk/methodology/"})
 
 def build_disclosure(fixture):
     body = """
@@ -1378,7 +1502,484 @@ will say so before the link goes live.</p>
                       "How AcrePerDollar earns money: affiliate commissions from brand stores "
                       "that do not affect rankings, which are computed from a published formula.",
                       "/disclosure/", body, fixture,
-                      jsonld=[breadcrumb_schema([("Home", "/"), ("Disclosure", "/disclosure/")])])
+                      jsonld=[breadcrumb_schema([("Home", "/"), ("Disclosure", "/disclosure/")])],
+                      region_paths={"us": "/disclosure/", "uk": "/uk/disclosure/"})
+
+# --- UK section (/uk/) ------------------------------------------------------
+# Only models with a UK offer appear here. Prices are GBP incl. VAT from
+# UK manufacturer stores; ranking metric is £ per 100 m². Use-case pages
+# are phase 2 and are not built for the UK yet.
+
+def fmt_gbp_metric(v):
+    return f"£{v:,.2f}" if v is not None else "—"
+
+def uk_data_attrs(p):
+    offer = p.offer_for("uk")
+    return (f'data-brand="{esc(p.brand.lower())}" data-coverage="{sort_value(p.coverage_m2)}" '
+            f'data-price="{sort_value(offer.price if offer and offer.price_visible else None)}" '
+            f'data-wirefree="{1 if p.wire_free else 0}" '
+            f'data-stock="{1 if offer and offer.in_stock else 0}" '
+            f'data-name="{esc(display_name(p, "uk").lower())}"')
+
+def uk_ranking_table(products):
+    headers = ["#", "Model", "Price (UK brand store, incl. VAT)", "£ / 100 m²",
+               "Rated coverage", "Wire-free?", "Navigation", "Max slope",
+               "Cutting width", "Runtime / charge", "Warranty"]
+    ths = []
+    for i, h in enumerate(headers):
+        if i == 0:
+            ths.append('<th scope="col">#</th>')
+        else:
+            t = "text" if i in (1, 5, 6) else "num"
+            ths.append(f'<th scope="col"><button type="button" data-sort="{i}" data-type="{t}">'
+                       f'{esc(h)} <span class="arrow"></span></button></th>')
+    def td(i, cls, v, inner):
+        return (f'<td class="{cls}" data-label="{esc(headers[i])}" data-v="{v}">'
+                f'<span class="cell-v">{inner}</span></td>')
+    rows = []
+    for rank, p in enumerate(products, start=1):
+        name = display_name(p, "uk")
+        cells = [td(0, "c-rank", rank, str(rank))]
+        cells.append(td(1, "c-model", esc(name.lower()),
+                        f'<span class="rank">#{rank}</span>'
+                        f'<a class="model-name" href="/uk/models/{p.slug}/">{esc(name)}</a>'
+                        f'<button type="button" class="row-toggle" aria-expanded="false">Details</button>'))
+        offer = p.offer_for("uk")
+        cells.append(td(2, "c-core",
+                        sort_value(offer.price if offer and offer.price_visible else None),
+                        uk_price_cell(p)))
+        metric = gbp_per_100m2(p)
+        cells.append(td(3, "c-core", sort_value(metric), fmt_gbp_metric(metric)))
+        cov = f"{fmt_num(p.coverage_m2)} m²" if p.coverage_m2 else "—"
+        if p.coverage_acres:
+            cov += f'<div class="sub">{fmt_acres(p.coverage_acres)}</div>'
+        cells.append(td(4, "c-core", sort_value(p.coverage_m2), cov))
+        cells.append(td(5, "c-more", esc(wire_label(p).lower()), wire_label(p)))
+        cells.append(td(6, "c-more", esc(p.nav_type.lower()),
+                        f'<span class="sub">{esc(p.nav_type) or "—"}</span>'))
+        slope = f"{fmt_num(p.max_slope_pct)}%" if p.max_slope_pct is not None else "—"
+        cells.append(td(7, "c-more", sort_value(p.max_slope_pct), slope))
+        width = f"{p.cutting_width_in * 2.54:.0f} cm" if p.cutting_width_in else "—"
+        cells.append(td(8, "c-more", sort_value(p.cutting_width_in), width))
+        rt = f"{fmt_num(p.runtime_min)} min" if p.runtime_min else "—"
+        if p.battery_ah:
+            rt += f'<div class="sub">{fmt_num(p.battery_ah, 1)} Ah battery</div>'
+        cells.append(td(9, "c-more", sort_value(p.runtime_min), rt))
+        warr = f"{fmt_num(p.warranty_years)} yr" if p.warranty_years else "—"
+        cells.append(td(10, "c-more", sort_value(p.warranty_years), warr))
+        rows.append(f'<tr {uk_data_attrs(p)}>' + "".join(cells) + "</tr>")
+    sort_opts = "".join(
+        f'<option value="{v}">{esc(label)}</option>' for v, label in [
+            ("3:asc:num", "£ per 100 m² (low to high)"),
+            ("2:asc:num", "Price (low to high)"),
+            ("2:desc:num", "Price (high to low)"),
+            ("4:desc:num", "Rated coverage (high to low)"),
+            ("7:desc:num", "Max slope (high to low)"),
+            ("1:asc:text", "Model name (A-Z)")])
+    return (f'<div class="mobile-sort"><label>Sort by'
+            f'<select class="m-sort">{sort_opts}</select></label></div>'
+            '<div class="table-scroll ranking-scroll"><table class="ranking" id="ranking">'
+            '<caption class="muted">Robot mowers available from UK manufacturer stores, '
+            'ranked by pounds per 100 m² of rated coverage. Prices in GBP incl. VAT.</caption>'
+            "<thead><tr>" + "".join(ths) + "</tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table></div>")
+
+def uk_filters_html(products):
+    brands = sorted({p.brand for p in products if p.brand})
+    brand_opts = '<option value="">All brands</option>' + "".join(
+        f'<option value="{esc(b.lower())}">{esc(b)}</option>' for b in brands)
+    return f"""
+<div class="filters">
+<label>Rated coverage
+<select id="f-coverage">
+<option value="">All sizes</option>
+<option value="0-500">Under 500 m²</option>
+<option value="500-1000">500–1,000 m²</option>
+<option value="1000-2500">1,000–2,500 m²</option>
+<option value="2500-">2,500 m² and up</option>
+</select></label>
+<label>Max budget (GBP)
+<input id="f-budget" type="number" min="0" step="100" placeholder="Any"></label>
+<label>Brand
+<select id="f-brand">{brand_opts}</select></label>
+<label>Search
+<input id="f-search" type="search" placeholder="Model name"></label>
+<label class="check"><input id="f-stock" type="checkbox"> In stock only</label>
+<label class="check"><input id="f-wirefree" type="checkbox"> Wire-free only</label>
+</div>
+<p class="count" id="row-count"></p>
+"""
+
+def build_uk_home(products, fixture, now):
+    n = len(products)
+    priced = [p for p in products if gbp_per_100m2(p)]
+    in_stock = [p for p in priced if p.offer_for("uk").in_stock]
+    checked = latest_checked_region(products, "uk")
+    checked_txt = fmt_date_gb(checked) if checked else "recently"
+    brands = sorted({p.brand for p in products if p.brand})
+    summary = ""
+    if priced:
+        best = min(priced, key=gbp_per_100m2)
+        stock_txt = ""
+        if in_stock:
+            bs = min(in_stock, key=gbp_per_100m2)
+            stock_txt = (f' The cheapest in-stock model per 100 m² is the '
+                         f'<a href="/uk/models/{bs.slug}/">{esc(display_name(bs, "uk"))}</a> at '
+                         f'{fmt_gbp(bs.offer_for("uk").price)} incl. VAT '
+                         f'({fmt_gbp_metric(gbp_per_100m2(bs))} per 100 m², '
+                         f'rated {fmt_num(bs.coverage_m2)} m²).')
+        summary = f"""
+<p class="lede"><strong>Short answer:</strong> of {n} robot mowers confirmed at UK
+manufacturer stores, the lowest cost per 100 m² of rated coverage is the
+<a href="/uk/models/{best.slug}/">{esc(display_name(best, "uk"))}</a> at
+{fmt_gbp_metric(gbp_per_100m2(best))} per 100 m² ({fmt_gbp(best.offer_for("uk").price)}
+incl. VAT for {fmt_num(best.coverage_m2)} m² rated{", currently out of stock" if best.offer_for("uk").in_stock is False else ""}).{stock_txt}
+Prices were last checked {checked_txt} at UK manufacturer stores and include VAT.
+Specs are manufacturer-published; we do not hands-on test these products, and rated
+coverage is a manufacturer claim, not a measured result.</p>
+"""
+    body = f"""
+<h1>Robot Mowers in the UK, Ranked by £ per 100 m²</h1>
+{summary}
+<p class="lede">Prices from UK manufacturer stores in GBP incl. VAT, checked
+{checked_txt}. Not hands-on tested. Only models confirmed at a UK manufacturer store
+are listed ({n} models from {esc(", ".join(brands))}); this is not the whole UK market.
+Every model is ranked by <strong>£ per 100 m²</strong> — the UK brand-store price
+divided by the manufacturer's rated coverage in hundreds of square metres
+(1 acre = 4,046.86 m²; see <a href="/uk/methodology/">methodology</a> for unit
+conversion and why rated coverage needs headroom). Wire-free navigation type, maximum
+slope, cutting width and runtime are shown alongside, because the cheapest 100 m² is
+not always the right mower for a steep or complex garden. {len(priced)} of {n} models
+have a price verified in the last 7 days. For US models and dollar pricing, see the
+<a href="/">US ranking</a>.</p>
+<div class="disclosure">{disclosure_short("uk")}</div>
+"""
+    if products:
+        body += uk_filters_html(products) + uk_ranking_table(products)
+        body += """
+<p class="muted">Click a column header to sort (on mobile, use the Sort by menu and the
+Details button on each card). Models whose price has not been verified within 7 days
+show "Check price" and sort last; their £ per 100 m² is hidden rather than shown stale.
+"Stale" means the price was checked more than 72 hours ago. Prices include VAT;
+delivery may be charged on top. A dash means the manufacturer does not publish that
+figure in the sources we checked — we leave it blank rather than estimate it.</p>
+"""
+    else:
+        body += '<div class="empty">No UK models in the dataset yet. Check back soon.</div>'
+    qas = [
+        ("How much does a robot mower cost per 100 m² in the UK?",
+         (f"Among {n} models confirmed at UK manufacturer stores with prices checked "
+          f"{checked_txt}, the lowest cost is "
+          + (f"{fmt_gbp_metric(gbp_per_100m2(min(priced, key=gbp_per_100m2)))} per 100 m² "
+             f"({display_name(min(priced, key=gbp_per_100m2), 'uk')}). " if priced else "not currently shown. ")
+          + "Small-garden models usually cost far more per 100 m² than large-garden "
+            "models, because navigation hardware is a fixed cost. See the ranking "
+            "table for every model.")),
+        ("Do these prices include VAT?",
+         "Yes. UK prices are shown in GBP including VAT, as displayed by the UK "
+         "manufacturer store. Delivery may be charged on top, and the store page is "
+         "the final word on price."),
+        ("Is rated coverage the same as the garden it can maintain?",
+         "Rated coverage is the manufacturer's maximum lawn-size claim, usually "
+         "assuming an open lawn mowed on schedule. Complex shapes, steep areas and "
+         "heavy growth reduce effective capacity, so buying a model rated above your "
+         "actual grass area is prudent. AcrePerDollar does not hands-on test mowers; "
+         "ratings are manufacturer-published."),
+    ]
+    body += faq_html(qas)
+    dataset = {
+        "@context": "https://schema.org", "@type": "Dataset",
+        "name": "AcrePerDollar UK robot mower price and spec dataset",
+        "description": (f"{n} robot mowers confirmed at UK manufacturer stores, with "
+                        "manufacturer-published specs, dated UK brand-store prices in GBP "
+                        "incl. VAT, rated coverage in square metres, pounds per 100 m2, "
+                        "wire-free navigation type, maximum slope and cutting width. "
+                        "Prices are checked weekly; a price not verified within 7 days is "
+                        "withheld. Products are not hands-on tested."),
+        "url": BASE_URL + "/uk/",
+        "creator": {"@type": "Organization", "name": "AcrePerDollar", "url": BASE_URL + "/"},
+        "isAccessibleForFree": True,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "usageInfo": BASE_URL + "/uk/methodology/",
+        "dateModified": checked.strftime("%Y-%m-%d") if checked else None,
+        "inLanguage": "en-GB",
+        "variableMeasured": ["rated coverage (m2)", "UK brand-store price (GBP incl. VAT)",
+                             "pounds per 100 m2", "wire-free navigation type",
+                             "maximum slope (%)", "cutting width (cm)",
+                             "stock status", "price checked date"],
+    }
+    item_list = {"@context": "https://schema.org", "@type": "ItemList",
+                 "name": "UK robot mowers ranked by pounds per 100 m2 of rated coverage",
+                 "numberOfItems": len(products),
+                 "itemListOrder": "https://schema.org/ItemListOrderAscending",
+                 "itemListElement": [{"@type": "ListItem", "position": i + 1,
+                                      "name": display_name(p, "uk"),
+                                      "url": f"{BASE_URL}/uk/models/{p.slug}/"}
+                                     for i, p in enumerate(products)]}
+    return page_shell(
+        f"UK Robot Mower £ per 100 m² Ranking ({now.year}) — AcrePerDollar",
+        f"{n} robot mowers from UK manufacturer stores ranked by pounds per 100 m² of "
+        "rated coverage, with GBP incl. VAT prices, wire-free navigation type, slope "
+        "rating and cutting width.",
+        "/uk/", body, fixture,
+        jsonld=[item_list, dataset, faq_schema(qas)],
+        updated_label=f"UK prices checked {checked_txt}" if checked else None,
+        region="uk", region_paths={"us": "/", "uk": "/uk/"})
+
+def build_uk_model(p, uk_products, fixture, now, has_us_page=False):
+    offer = p.offer_for("uk")
+    name = display_name(p, "uk")
+    rows = [spec_row("Rated coverage", f"{fmt_num(p.coverage_m2)} m² ({fmt_acres(p.coverage_acres)})"
+                     + (f'<div class="sub">{esc(p.coverage_basis)}</div>' if p.coverage_basis else "")),
+            spec_row("Boundary / navigation", f"{wire_label(p)} — {esc(p.nav_type)}" if p.nav_type else wire_label(p))]
+    if p.max_slope_pct is not None:
+        import math
+        deg = math.degrees(math.atan(p.max_slope_pct / 100.0))
+        rows.append(spec_row("Maximum slope (manufacturer)", f"{fmt_num(p.max_slope_pct)}% (about {deg:.0f}°)"))
+    if p.cutting_width_in:
+        rows.append(spec_row("Cutting width",
+                             f"{p.cutting_width_in * 2.54:.0f} cm ({fmt_num(p.cutting_width_in, 1)} in)"))
+    if p.battery_ah:
+        rows.append(spec_row("Battery", f"{fmt_num(p.battery_ah, 1)} Ah"))
+    if p.battery_wh:
+        rows.append(spec_row("Battery energy", f"{fmt_num(p.battery_wh)} Wh"))
+    if p.runtime_min:
+        rows.append(spec_row("Runtime per charge (manufacturer)", f"{fmt_num(p.runtime_min)} min"))
+    if p.weight_lb:
+        rows.append(spec_row("Weight", f"{p.weight_lb * 0.45359237:.1f} kg ({fmt_num(p.weight_lb, 1)} lb)"))
+    if p.warranty_years:
+        rows.append(spec_row("Warranty", f"{fmt_num(p.warranty_years)} years"))
+    metric = gbp_per_100m2(p)
+    if metric:
+        rows.append(spec_row("£ / 100 m² rated", fmt_gbp_metric(metric)))
+        if p.coverage_acres:
+            rows.append(spec_row("£ / rated acre",
+                                 fmt_gbp(offer.price / p.coverage_acres)))
+    if offer and offer.spec_note:
+        rows.append(spec_row("UK specification note", esc(offer.spec_note)))
+    if p.notes:
+        rows.append(spec_row("Notes", esc(p.notes)))
+
+    bits = [f"The {name} is a {wire_label(p).lower()} robot mower"
+            + (f" using {p.nav_type}" if p.nav_type else "")
+            + f", rated by the manufacturer for {fmt_num(p.coverage_m2)} m² "
+              f"({fmt_acres(p.coverage_acres)})."]
+    if p.max_slope_pct is not None:
+        bits.append(f"Maximum slope rating is {fmt_num(p.max_slope_pct)}%.")
+    if p.cutting_width_in:
+        bits.append(f"Cutting width is {p.cutting_width_in * 2.54:.0f} cm.")
+    if offer and offer.price_visible:
+        bits.append(f"At the {offer.price_source or 'UK brand store'} price of "
+                    f"{fmt_gbp(offer.price)} incl. VAT, checked {checked_label_gb(offer)}, "
+                    f"it costs {fmt_gbp_metric(metric)} per 100 m² of rated coverage.")
+        bits.append("It is in stock at the UK brand store." if offer.in_stock else
+                    ("It is out of stock at the UK brand store." if offer.in_stock is False
+                     else "Stock status was not confirmed at the last check."))
+    else:
+        bits.append("No UK price verified within the last 7 days is shown, so £ per "
+                    "100 m² is hidden until the next check.")
+    bits.append("Specs are manufacturer-published; this mower has not been hands-on "
+                "tested by AcrePerDollar.")
+    answer = " ".join(bits)
+
+    related = sorted((o for o in uk_products if o.slug != p.slug),
+                     key=lambda o: (0 if o.brand == p.brand else 1,
+                                    abs((o.coverage_m2 or 0) - (p.coverage_m2 or 0))))[:4]
+    related_html = "".join(
+        f'<li><a href="/uk/models/{o.slug}/">{esc(display_name(o, "uk"))}</a> — rated '
+        f'{fmt_num(o.coverage_m2)} m²'
+        + (f', {fmt_gbp_metric(gbp_per_100m2(o))} per 100 m²' if gbp_per_100m2(o) else "")
+        + "</li>" for o in related)
+    body = f"""
+<h1>{esc(name)}</h1>
+<p class="lede">{esc(answer)}</p>
+<div class="disclosure">{disclosure_short("uk")}</div>
+<p>{uk_price_cell(p)}</p>
+<h2>Specs and computed values</h2>
+<div class="spec"><div class="table-scroll"><table>
+<caption class="muted">{esc(name)} manufacturer specifications and computed £ per
+100 m². Blank fields are not published in the sources checked.</caption>
+{''.join(rows)}</table></div></div>
+<p class="muted">Specs are from the manufacturer's published materials. We have not
+hands-on tested this mower; rated coverage and slope are manufacturer claims. UK price
+source: {esc(offer.price_source if offer and offer.price_source else "UK brand store")},
+incl. VAT, last checked {checked_label_gb(offer)}.</p>
+<h2>Similar UK models</h2>
+<ul>{related_html}</ul>
+<p><a href="/uk/">Back to the UK ranking</a> · <a href="/uk/methodology/">How these
+numbers are computed</a></p>
+"""
+    desc = (f"{name} in the UK: rated {fmt_num(p.coverage_m2)} m², {wire_label(p).lower()}"
+            + (f", {fmt_gbp(offer.price)} incl. VAT ({fmt_gbp_metric(metric)} per 100 m²)"
+               if offer and offer.price_visible else "")
+            + ". Specs, UK price check date, slope and cutting width.")
+    product = {"@context": "https://schema.org", "@type": "Product", "name": name,
+               "brand": {"@type": "Brand", "name": p.brand},
+               "category": "Robot lawn mower", "description": desc,
+               "url": f"{BASE_URL}/uk/models/{p.slug}/",
+               "additionalProperty": [
+                   {"@type": "PropertyValue", "name": "Rated coverage (m2)",
+                    "value": round(p.coverage_m2) if p.coverage_m2 else None,
+                    "unitCode": "MTK"},
+                   {"@type": "PropertyValue", "name": "Wire-free", "value": p.wire_free},
+                   {"@type": "PropertyValue", "name": "Navigation", "value": p.nav_type or None},
+                   {"@type": "PropertyValue", "name": "Maximum slope (%)",
+                    "value": p.max_slope_pct},
+                   {"@type": "PropertyValue", "name": "Cutting width (cm)",
+                    "value": round(p.cutting_width_in * 2.54) if p.cutting_width_in else None}]}
+    jsonld = [breadcrumb_schema([("UK ranking", "/uk/"), (name, f"/uk/models/{p.slug}/")])]
+    if offer and offer.price_visible:
+        offer_ld = {"@type": "Offer", "price": offer.price, "priceCurrency": "GBP",
+                    "url": offer.store_url or f"{BASE_URL}/uk/models/{p.slug}/",
+                    "seller": {"@type": "Organization",
+                               "name": offer.price_source or f"{p.brand} UK store"}}
+        if offer.in_stock is not None:
+            offer_ld["availability"] = ("https://schema.org/InStock" if offer.in_stock
+                                        else "https://schema.org/OutOfStock")
+        if offer.price_checked_at:
+            offer_ld["priceValidUntil"] = (offer.price_checked_at + HIDE_AFTER).strftime("%Y-%m-%d")
+        product["offers"] = offer_ld
+        jsonld.append(product)
+    title_price = f" ({fmt_gbp(offer.price)})" if offer and offer.price_visible else ""
+    region_paths = {"uk": f"/uk/models/{p.slug}/"}
+    if has_us_page:
+        region_paths["us"] = f"/models/{p.slug}/"
+    return page_shell(f"{name}{title_price} — £ per 100 m² — AcrePerDollar UK", desc,
+                      f"/uk/models/{p.slug}/", body, fixture,
+                      jsonld=jsonld,
+                      updated_label=f"UK price checked {checked_label_gb(offer)}",
+                      region="uk", region_paths=region_paths)
+
+def build_uk_methodology(fixture):
+    body = """
+<h1>Methodology (UK)</h1>
+<p class="lede">This site is a calculator over manufacturer specs and UK brand-store
+prices. Everything below is the whole method; there is no scoring model beyond it.</p>
+
+<h2>Pounds per 100 m²</h2>
+<p><code>£ / 100 m² = UK brand-store price (incl. VAT) ÷ (rated coverage in m² ÷ 100)</code>
+— the default UK ranking, lower is better. UK models are rated in square metres by
+their manufacturers, so the UK section ranks per 100 m² rather than per acre; the
+£ per rated acre figure on each model page is the same arithmetic with a unit
+conversion only (1 acre = 4,046.8564224 m²). Rankings are computed inside GBP only —
+prices are never converted between currencies or mixed with the US section.</p>
+<p>Rated coverage is the manufacturer's maximum lawn-size claim. It usually assumes an
+open lawn, mowed on schedule, in reasonable growing conditions. Complex shapes, narrow
+passages, steep areas, heavy growth and missed days all reduce effective capacity.
+Treat rated coverage as a ceiling, not a promise: buying a model rated above your
+actual grass area is prudent, and an exact-size match is a risk.</p>
+
+<h2>Unit conversion</h2>
+<ul>
+<li>1 acre = 4,046.8564224 m² exactly (international acre). Acre figures shown beside
+m² ratings use this factor.</li>
+<li>Cutting widths are shown in centimetres (1 in = 2.54 cm) and weights in kilograms
+(1 lb = 0.45359237 kg), converted from the manufacturer's published figure where
+needed. Slope percent is rise over run; degrees shown are atan(percent ÷ 100).</li>
+<li>Examples: 500 m² is about a large UK garden; 1,000 m² = 0.247 acre;
+2,500 m² = 0.618 acre.</li>
+</ul>
+
+<h2>Wire-free, slope and other specs</h2>
+<ul>
+<li><strong>Wire-free</strong> means no perimeter boundary wire is required. The
+navigation column distinguishes RTK satellite positioning, camera vision and LiDAR,
+because they fail in different conditions (tree cover, mobile coverage, darkness).</li>
+<li><strong>Maximum slope</strong> is the manufacturer's rating, usually inside the
+mowing area; boundary slopes often have a lower limit. Unknown slope ratings stay
+blank rather than being estimated.</li>
+</ul>
+
+<h2>Prices and freshness</h2>
+<ul>
+<li>Prices come from UK manufacturer brand stores only — never Amazon or other
+retailers — in GBP <strong>including VAT</strong>, shown with source and check date.
+Delivery may be charged on top.</li>
+<li>Only models confirmed at a UK manufacturer store are listed in this section. It
+is not the whole UK market, and absence of a model means we have not confirmed a UK
+brand-store price for it, not that it is unavailable in the UK.</li>
+<li>A price checked more than <strong>72 hours</strong> ago is marked
+<span class="badge stale">stale</span>.</li>
+<li>A price not verified within <strong>7 days</strong> is hidden entirely, including
+£ per 100 m², and replaced with a check-price link.</li>
+<li>Robot mower pricing is promotion-driven, so a price is a snapshot. The store page
+is always the final word.</li>
+</ul>
+
+<h2>What we do not do</h2>
+<ul>
+<li><strong>No hands-on testing.</strong> We have not bought, installed or mowed with
+these machines. Specs are manufacturer-published; if a manufacturer overstates
+coverage or slope, our table inherits the error.</li>
+<li>No fake reviews, no awards, no ranking adjustments for commission rates.</li>
+<li>Unknown specs stay blank. We do not estimate a missing slope, width or runtime
+to fill a cell.</li>
+</ul>
+
+<h2>Data reuse (CC BY 4.0)</h2>
+<p>The dataset behind this site is published as
+<a href="/data/products.json">products.json</a> and
+<a href="/llms-full.txt">llms-full.txt</a> under the
+<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Creative Commons
+Attribution 4.0 International (CC BY 4.0)</a> licence, with attribution to
+AcrePerDollar (acreperdollar.com) and the price check date for any price reused.</p>
+"""
+    qas = [
+        ("How is pounds per 100 m² calculated?",
+         "Pounds per 100 m² is the UK manufacturer brand-store price in GBP including "
+         "VAT, divided by rated coverage in hundreds of square metres. Lower is "
+         "better. Rankings are computed inside GBP only, with no currency conversion."),
+        ("Does AcrePerDollar hands-on test robot mowers?",
+         "No. Specs are manufacturer-published and every figure is arithmetic from "
+         "those specs and dated UK brand-store prices. Prices checked more than "
+         "72 hours ago are marked stale, and prices not verified within 7 days are "
+         "hidden."),
+        ("Why are only some brands listed in the UK section?",
+         "Only models confirmed at a UK manufacturer brand store are listed. The "
+         "section grows as more UK store prices are confirmed; it is not a survey "
+         "of the whole UK market."),
+    ]
+    body += faq_html(qas)
+    return page_shell("Methodology (UK) — AcrePerDollar",
+                      "How AcrePerDollar computes pounds per 100 m² for the UK, GBP incl. "
+                      "VAT price rules, freshness rules and unit conversion "
+                      "(1 acre = 4,046.8564224 m²).",
+                      "/uk/methodology/", body, fixture,
+                      jsonld=[breadcrumb_schema([("UK ranking", "/uk/"),
+                                                 ("Methodology", "/uk/methodology/")]),
+                              faq_schema(qas)],
+                      region="uk",
+                      region_paths={"us": "/methodology/", "uk": "/uk/methodology/"})
+
+def build_uk_disclosure(fixture):
+    body = """
+<h1>Affiliate Disclosure (UK)</h1>
+<p>AcrePerDollar is reader-supported. Links from this site to manufacturer brand
+stores may be affiliate links: if you click one and buy, the brand may pay us a
+commission. The price you pay is the same either way.</p>
+<ul>
+<li>Commissions do not change rankings. Every ranking is computed from the published
+formula on the <a href="/uk/methodology/">methodology</a> page using price and rated
+coverage. A brand paying a higher commission does not move up the table.</li>
+<li>We do not accept payment for placement, reviews or awards, and we do not
+hands-on test the products listed.</li>
+<li>UK prices are shown in GBP including VAT, as snapshots from UK brand stores with
+the check date shown. Delivery may be charged on top. A price can change or a
+promotion can end after we check it; confirm on the store page before buying.</li>
+<li>Outbound store links carry <code>rel="sponsored nofollow"</code>.</li>
+</ul>
+<p>If a link on this site ever earns us money in a way not covered above, this page
+will say so before the link goes live.</p>
+"""
+    return page_shell("Affiliate Disclosure (UK) — AcrePerDollar",
+                      "How AcrePerDollar earns money: affiliate commissions from brand "
+                      "stores that do not affect rankings, which are computed from a "
+                      "published formula. UK prices in GBP incl. VAT.",
+                      "/uk/disclosure/", body, fixture,
+                      jsonld=[breadcrumb_schema([("UK ranking", "/uk/"),
+                                                 ("Disclosure", "/uk/disclosure/")])],
+                      region="uk",
+                      region_paths={"us": "/disclosure/", "uk": "/uk/disclosure/"})
 
 def build_openapi(products, fixture):
     spec = {
@@ -1493,7 +2094,7 @@ def build_products_json(products, fixture, now):
         })
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
-def build_llms_txt(products, fixture):
+def build_llms_txt(products, fixture, uk_products=None):
     if fixture:
         return "# AcrePerDollar (FIXTURE BUILD)\n\n> Fake test data. Do not cite.\n"
     checked = latest_checked(products)
@@ -1536,6 +2137,29 @@ def build_llms_txt(products, fixture):
         for a, b in pairs:
             lines.append(f"- [{a.name} vs {b.name}]({BASE_URL}/compare/{compare_slug(a, b)}/): "
                          "price, $/acre, coverage, navigation, slope and cutting width.")
+    if uk_products:
+        uk_checked = latest_checked_region(uk_products, "uk")
+        uk_checked_txt = uk_checked.strftime("%Y-%m-%d") if uk_checked else "unknown"
+        lines += ["", "## UK section (GBP incl. VAT, £ per 100 m²)", "",
+                  f"- [UK robot mower £ per 100 m² ranking]({BASE_URL}/uk/): "
+                  f"{len(uk_products)} models confirmed at UK manufacturer stores, "
+                  "ranked by pounds per 100 m² of rated coverage. Prices in GBP "
+                  f"incl. VAT, last checked {uk_checked_txt}. Only models with a "
+                  "confirmed UK brand-store price are listed; not the whole UK market.",
+                  f"- [UK methodology]({BASE_URL}/uk/methodology/): £ per 100 m² "
+                  "formula, VAT and freshness rules.",
+                  f"- [UK affiliate disclosure]({BASE_URL}/uk/disclosure/).", ""]
+        for p in uk_products:
+            offer = p.offer_for("uk")
+            note = f"rated {fmt_num(p.coverage_m2)} m², {wire_label(p).lower()}"
+            if offer and offer.price_visible:
+                note += (f", {fmt_gbp(offer.price)} incl. VAT at "
+                         f"{offer.price_source or 'UK brand store'} "
+                         f"({fmt_gbp_metric(gbp_per_100m2(p))} per 100 m², checked "
+                         f"{offer.price_checked_at.strftime('%Y-%m-%d') if offer.price_checked_at else 'unknown'}"
+                         + (", in stock" if offer.in_stock else
+                            ", out of stock" if offer.in_stock is False else "") + ")")
+            lines.append(f"- [{display_name(p, 'uk')} (UK)]({BASE_URL}/uk/models/{p.slug}/): {note}.")
     lines += ["", "## Models", ""]
     for p in products:
         note = f"rated {fmt_acres(p.coverage_acres)}, {wire_label(p).lower()}"
@@ -1661,33 +2285,73 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "style.css"), "w", encoding="utf-8") as f: f.write(CSS)
     with open(os.path.join(args.out, "app.js"), "w", encoding="utf-8") as f: f.write(JS)
-    data_date = latest_checked(products) or now
-    pages = [("/", data_date)]
-    write_page(args.out, "/", build_home(products, fixture, now))
+    # Per-region model lists. US output must stay identical apart from
+    # the country switcher / hreflang / sitemap (verified by diff).
+    us_products = region_products(products, "us")
+    uk_products = sort_uk(region_products(products, "uk")) if "uk" in PUBLISHED_REGIONS else []
+    us_slugs = {p.slug for p in us_products}
+    data_date = latest_checked(us_products) or now
+    uk_data_date = latest_checked_region(uk_products, "uk") or now
+    # pages: (path, lastmod, region_paths for hreflang alternates)
+    pages = [("/", data_date, {"us": "/", "uk": "/uk/"})]
+    write_page(args.out, "/", build_home(us_products, fixture, now))
     for uc in USE_CASES:
         path = f"/for/{uc['slug']}/"
-        write_page(args.out, path, build_use_case(uc, products, fixture, now))
-        pages.append((path, data_date))
-    for p in products:
+        write_page(args.out, path, build_use_case(uc, us_products, fixture, now))
+        pages.append((path, data_date, {"us": path}))
+    for p in us_products:
         path = f"/models/{p.slug}/"
-        write_page(args.out, path, build_model(p, products, fixture, now))
-        pages.append((path, p.price_checked_at or data_date))
-    for a, b in resolve_comparisons(products):
+        write_page(args.out, path, build_model(p, us_products, fixture, now))
+        rp = {"us": path}
+        if "uk" in p.offers:
+            rp["uk"] = f"/uk/models/{p.slug}/"
+        pages.append((path, p.price_checked_at or data_date, rp))
+    for a, b in resolve_comparisons(us_products):
         path = f"/compare/{compare_slug(a, b)}/"
-        write_page(args.out, path, build_compare(a, b, products, fixture, now))
-        pages.append((path, data_date))
-    write_page(args.out, "/key-figures/", build_key_figures(products, fixture, now))
-    pages.append(("/key-figures/", data_date))
+        write_page(args.out, path, build_compare(a, b, us_products, fixture, now))
+        pages.append((path, data_date, {"us": path}))
+    write_page(args.out, "/key-figures/", build_key_figures(us_products, fixture, now))
+    pages.append(("/key-figures/", data_date, {"us": "/key-figures/"}))
     write_page(args.out, "/methodology/", build_methodology(fixture))
-    pages.append(("/methodology/", now))
+    pages.append(("/methodology/", now,
+                  {"us": "/methodology/", "uk": "/uk/methodology/"}))
     write_page(args.out, "/disclosure/", build_disclosure(fixture))
-    pages.append(("/disclosure/", now))
+    pages.append(("/disclosure/", now,
+                  {"us": "/disclosure/", "uk": "/uk/disclosure/"}))
+    # UK section: home, model pages (UK-offer models only), methodology,
+    # disclosure. No use-case pages yet (phase 2).
+    if uk_products:
+        write_page(args.out, "/uk/", build_uk_home(uk_products, fixture, now))
+        pages.append(("/uk/", uk_data_date, {"us": "/", "uk": "/uk/"}))
+        for p in uk_products:
+            path = f"/uk/models/{p.slug}/"
+            write_page(args.out, path,
+                       build_uk_model(p, uk_products, fixture, now,
+                                      has_us_page=p.slug in us_slugs))
+            rp = {"uk": path}
+            if p.slug in us_slugs:
+                rp["us"] = f"/models/{p.slug}/"
+            offer = p.offer_for("uk")
+            pages.append((path, (offer.price_checked_at if offer else None)
+                          or uk_data_date, rp))
+        write_page(args.out, "/uk/methodology/", build_uk_methodology(fixture))
+        pages.append(("/uk/methodology/", now,
+                      {"us": "/methodology/", "uk": "/uk/methodology/"}))
+        write_page(args.out, "/uk/disclosure/", build_uk_disclosure(fixture))
+        pages.append(("/uk/disclosure/", now,
+                      {"us": "/disclosure/", "uk": "/uk/disclosure/"}))
 
-    urls = "".join(f"<url><loc>{BASE_URL}{p}</loc><lastmod>{d.strftime('%Y-%m-%d')}</lastmod></url>\n"
-                   for p, d in pages)
+    def sitemap_url(path, d, region_paths):
+        alts = "".join(
+            f'<xhtml:link rel="alternate" hreflang="{hl}" href="{BASE_URL}{p}"/>'
+            for hl, p in alternates_for(region_paths))
+        return (f"<url><loc>{BASE_URL}{path}</loc>{alts}"
+                f"<lastmod>{d.strftime('%Y-%m-%d')}</lastmod></url>\n")
+    urls = "".join(sitemap_url(p, d, rp) for p, d, rp in pages)
     with open(os.path.join(args.out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
                 + urls + "</urlset>\n")
     ai_bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
@@ -1702,19 +2366,21 @@ def main(argv=None):
                 f.write(f"User-agent: {bot}\nAllow: /\n\n")
             f.write(f"Sitemap: {BASE_URL}/sitemap.xml\n")
     with open(os.path.join(args.out, "llms.txt"), "w", encoding="utf-8") as f:
-        f.write(build_llms_txt(products, fixture))
+        f.write(build_llms_txt(us_products, fixture, uk_products))
     with open(os.path.join(args.out, "llms-full.txt"), "w", encoding="utf-8") as f:
-        f.write(build_llms_full(products, fixture))
+        f.write(build_llms_full(us_products, fixture))
     os.makedirs(os.path.join(args.out, "data"), exist_ok=True)
     with open(os.path.join(args.out, "data", "products.json"), "w", encoding="utf-8") as f:
-        f.write(build_products_json(products, fixture, now))
+        f.write(build_products_json(us_products, fixture, now))
     with open(os.path.join(args.out, "openapi.json"), "w", encoding="utf-8") as f:
-        f.write(build_openapi(products, fixture))
+        f.write(build_openapi(us_products, fixture))
     if not fixture:
         with open(os.path.join(args.out, f"{INDEXNOW_KEY}.txt"), "w", encoding="utf-8") as f:
             f.write(INDEXNOW_KEY + "\n")
-    priced = sum(1 for p in products if p.price_visible)
-    print(f"built {len(pages)} pages ({len(products)} models, {priced} priced) into {args.out}"
+    priced = sum(1 for p in us_products if p.price_visible)
+    uk_priced = sum(1 for p in uk_products if p.offer_for("uk").price_visible)
+    print(f"built {len(pages)} pages ({len(us_products)} US models, {priced} priced; "
+          f"{len(uk_products)} UK models, {uk_priced} priced) into {args.out}"
           + (" [FIXTURE]" if fixture else ""))
     return 0
 
