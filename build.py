@@ -708,9 +708,11 @@ def page_shell(title, description, path, body, fixture=False, jsonld=None,
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:locale" content="{cfg["locale"]}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE_URL}/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{BASE_URL}/og.png">
 {robots}<link rel="stylesheet" href="/style.css">
 {jsonld_blocks(jsonld)}</head>
 <body>
@@ -2618,6 +2620,11 @@ def main(argv=None):
         print(f"warning: {w}", file=sys.stderr)
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "style.css"), "w", encoding="utf-8") as f: f.write(CSS)
+    _og=os.path.join(os.path.dirname(os.path.abspath(__file__)),"assets","og.png")
+    if os.path.exists(_og):
+        with open(_og,"rb") as _f: _b=_f.read()
+        with open(os.path.join(args.out,"og.png"),"wb") as _f: _f.write(_b)
+
     with open(os.path.join(args.out, "app.js"), "w", encoding="utf-8") as f: f.write(JS)
     # Per-region model lists. US output must stay identical apart from
     # the country switcher / hreflang / sitemap (verified by diff).
