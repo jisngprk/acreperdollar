@@ -12,7 +12,7 @@ from this repo without that go-ahead.
 ## Build
 
 ```sh
-python3 build.py                     # data/products.csv -> site/
+python3 build.py                     # data/products.csv + data/prices.csv -> site/
 python3 build.py --csv data/fixture.csv --out /tmp/fixture-site --now 2026-12-18T01:00:00Z
 python3 -m http.server -d site 8000  # local preview
 ```
@@ -36,8 +36,10 @@ be indexed or cited.
 
 ## Data
 
-See `data/README.md`. Short version: manufacturer brand-store prices only
-(never Amazon), every price carries source URL + check timestamp, specs are
+See `data/README.md`. Short version: specs in `data/products.csv`, prices in
+`data/prices.csv` (one row per model x region; only `us` published today),
+manufacturer brand-store prices only (never Amazon), every price carries
+source URL + check timestamp, specs are
 manufacturer-published with unknowns left blank, coverage converts at
 1 acre = 4,046.8564224 m².
 
@@ -45,5 +47,5 @@ manufacturer-published with unknowns left blank, coverage converts at
 
 1. Point acreperdollar.com at the static host serving `site/`.
 2. Submit sitemap to Search Console; run `python3 tools/indexnow_submit.py`.
-3. Weekly price/stock re-check: update `data/products.csv` +
+3. Weekly price/stock re-check: update `data/prices.csv` +
    `data/price-history.csv`, rebuild, redeploy.
