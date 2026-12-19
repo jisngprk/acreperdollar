@@ -64,10 +64,10 @@ stihl-imow-7,us,USD,,STIHL official iMOW comparison,https://www.stihl.com/en/ser
 stihl-imow-5-evo,us,USD,,STIHL official iMOW comparison,https://www.stihl.com/en/service/the-robotic-lawn-mower-imow,2026-12-18T03:20:00Z,,,,,,
 stihl-imow-6-evo,us,USD,,STIHL official iMOW comparison,https://www.stihl.com/en/service/the-robotic-lawn-mower-imow,2026-12-18T03:20:00Z,,,,,,
 stihl-imow-7-evo,us,USD,,STIHL official iMOW comparison,https://www.stihl.com/en/service/the-robotic-lawn-mower-imow,2026-12-18T03:20:00Z,,,,,,
-ecovacs-goat-o1000-lidar-pro,us,USD,,Ecovacs official support FAQ,https://help.ecovacs.com/us/support/faq-detail?id=2321,2026-12-18T03:20:00Z,,,,,,
+ecovacs-goat-o1000-lidar-pro,us,USD,949,Ecovacs US store,https://www.ecovacs.com/us/shop/goat-robotic-lawn-mower,2026-12-19T10:28:00Z,,,,,,Sale price; was 1499.99; base model
 ecovacs-goat-o1200-lidar-pro,us,USD,,Ecovacs official product page (UK),https://www.ecovacs.com/uk/shop/goat-robotic-lawn-mower/goat-o1200-lidar-pro,2026-12-18T03:20:00Z,,,,,,
 ecovacs-goat-a1600-rtk,us,USD,,Ecovacs official product page,https://www.ecovacs.com/global/goat-robotic-lawn-mower/goat-a1600-rtk-white,2026-12-18T03:20:00Z,,,,,,
-ecovacs-goat-a2000-lidar-pro,us,USD,,Ecovacs official support FAQ,https://help.ecovacs.com/us/support/faq-detail?id=2321,2026-12-18T03:20:00Z,,,,,,
+ecovacs-goat-a2000-lidar-pro,us,USD,1329,Ecovacs US store,https://www.ecovacs.com/us/shop/goat-robotic-lawn-mower,2026-12-19T10:28:00Z,,,,,,Sale price; was 1999.99; base model
 ecovacs-goat-a3000-lidar-pro,us,USD,2499.99,Ecovacs US store,https://www.ecovacs.com/us/shop/goat-robotic-lawn-mower/goat-a3000-lidar-pro,2026-12-18T03:20:00Z,,,,,,
 kress-eyepilot-4x4-kr280e,us,USD,,Kress official product page,https://www.kress.com/en-gb/kress-eyepilot-4x4-rtk%e2%81%bf-800-m%c2%b2-robotic-lawn-mower-kr280e/,2026-12-18T03:20:00Z,,,,,,
 kress-eyepilot-4x4-kr281e,us,USD,,Kress official product page,https://www.kress.com/en-gb/kress-eyepilot-4x4-rtk%e2%81%bf-1500-m%c2%b2-robotic-lawn-mower-kr281e/,2026-12-18T03:20:00Z,,,,,,
@@ -157,9 +157,9 @@ kress-rtkn-kr171e,us,USD,,Kress official product pages (EU),https://www.kress.co
 kress-rtkn-kr172e,us,USD,,Kress official product pages (EU),https://www.kress.com/,2026-12-18T03:18:00Z,,,,,,
 kress-rtkn-kr173e,us,USD,,Kress official product pages (EU),https://www.kress.com/,2026-12-18T03:18:00Z,,,,,,
 kress-rtkn-kr174e,us,USD,,Kress official product pages (EU),https://www.kress.com/,2026-12-18T03:18:00Z,,,,,,
-hookii-neomow-x-le,us,USD,,HOOKII official product page,https://hookii.com/en-fr/products/neomow-x-robotic-lawn-mower,2026-12-18T03:18:00Z,,,,,,
-hookii-neomow-x,us,USD,,HOOKII official product page,https://hookii.com/en-fr/products/neomow-x-robotic-lawn-mower,2026-12-18T03:18:00Z,,,,,,
-hookii-neomow-x-pro,us,USD,,HOOKII official product page,https://hookii.com/en-fr/products/neomow-x-robotic-lawn-mower,2026-12-18T03:18:00Z,,,,,,
+hookii-neomow-x-le,us,USD,1799,HOOKII official store,https://hookii.com/products/neomow-x-robotic-lawn-mower,2026-12-19T10:29:00Z,False,,,,Coverage up to 1500 m2,Sale price; was 2299
+hookii-neomow-x,us,USD,2599,HOOKII official store,https://hookii.com/products/neomow-x-robotic-lawn-mower,2026-12-19T10:29:00Z,False,,,,Coverage up to 4000 m2,Sale price; was 2799
+hookii-neomow-x-pro,us,USD,2899,HOOKII official store,https://hookii.com/products/neomow-x-robotic-lawn-mower,2026-12-19T10:29:00Z,False,,,,Coverage up to 6000 m2,Sale price; was 3299
 sunseeker-x3,us,USD,,Sunseeker official product pages,https://sunseekerelite.com/,2026-12-18T03:18:00Z,,,,,,
 sunseeker-x3-plus,us,USD,,Sunseeker official product pages,https://sunseekerelite.com/,2026-12-18T03:18:00Z,,,,,,
 sunseeker-x5,us,USD,,Sunseeker official product pages,https://sunseekerelite.com/,2026-12-18T03:18:00Z,,,,,,
@@ -234,3 +234,86 @@ cobra-mowbot-800,uk,GBP,638.99,Cobra Garden UK store,https://cobragarden.co.uk/l
 cobra-mowbot-1200,uk,GBP,749.99,Cobra Garden UK store,https://cobragarden.co.uk/lawnmower-range/mowbot-range/?page=1,2026-12-19T08:11:00Z,,,,,,Sale price; was 816.99; Midnight Black; colour variants 780.99
 cobra-mowbot-800x-rtk,uk,GBP,769.99,Cobra Garden UK store,https://cobragarden.com/mowbot-800x-rtk/,2026-12-19T08:11:00Z,True,,,,,Sale price; was 819.99
 cobra-mowbot-1500x-rtk,uk,GBP,899.99,Cobra Garden UK store,https://cobragarden.com/mowbot-1500x-rtk/,2026-12-19T08:11:00Z,True,,,,,Sale price; was 949.99
+stiga-a-6v,it,EUR,999,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-8v,it,EUR,1199,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-10v,it,EUR,1399,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-15v,it,EUR,1699,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-25v,it,EUR,2499,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-50v,it,EUR,3299,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-100v,it,EUR,4999,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-140v,it,EUR,6999,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,
+stiga-a-4,it,EUR,921,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,Sale price; was 999
+stiga-a-8,it,EUR,923,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,Sale price; was 1499
+stiga-a-1500,it,EUR,1185,STIGA IT store,https://www.stiga.com/it/2r3101018-st2-stiga-g-600.html,2026-12-19T10:21:00Z,True,,,,,Sale price; was 2999
+husqvarna-automower-305,it,EUR,999,Husqvarna IT store,https://www.husqvarna.com/it/robot-tagliaerba-automower/automower-305/,2026-12-19T10:27:00Z,,,,,Local coverage rating 600 m2,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-415x,it,EUR,2199,Husqvarna IT store,https://www.husqvarna.com/it/robot-tagliaerba-automower/automower-415x/,2026-12-19T10:27:00Z,,,,,Local coverage rating 1500 m2,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-315-mark-ii,it,EUR,1699,Husqvarna IT store,https://www.husqvarna.com/it/robot-tagliaerba-automower/automower-315-mark-ii/,2026-12-19T10:27:00Z,,,,,Local coverage rating 1500 m2,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-435x-awd-nera,it,EUR,5799,Husqvarna IT store,https://www.husqvarna.com/it/robot-tagliaerba-automower/automower-435x-awd-nera/?feature=FEATURE129433858,2026-12-19T10:27:00Z,,,,,Local coverage rating 3500 m2; systematic mowing 5000 m2,Official page availability InStoreOnly (dealer/in-store)
+stiga-a-25v,nl,EUR,2499,STIGA NL store,https://www.stiga.com/nl/2r7113028-st1-a-25v.html,2026-12-19T10:21:00Z,True,,,,,VAT included
+stiga-a-140v,nl,EUR,6999,STIGA NL store,https://www.stiga.com/nl/2r9118028-st1-a-140v.html,2026-12-19T10:27:00Z,True,,,,,VAT included
+husqvarna-automower-430v-nera,nl,EUR,4399,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-430v-nera/?article=970820130,2026-12-19T10:24:00Z,True,,,,,VAT included
+husqvarna-automower-450v-nera,nl,EUR,5699,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-450v-nera/,2026-12-19T10:24:00Z,True,,,,,VAT included
+husqvarna-automower-305e-nera,nl,EUR,2199,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-305e-nera/,2026-12-19T10:24:00Z,True,,,,Local coverage rating 900 m2,VAT included
+husqvarna-automower-310e-nera,nl,EUR,2499,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-310e-nera/,2026-12-19T10:24:00Z,True,,,,Local coverage rating 1500 m2,VAT included
+husqvarna-automower-aspire-r6v,nl,EUR,1099,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-aspire-r6v-online-only/,2026-12-19T10:24:00Z,True,,,Automower Aspire R6V (Online only),Local coverage rating 600 m2,VAT included
+husqvarna-automower-305,nl,EUR,1249,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-305/,2026-12-19T10:24:00Z,True,,,,Local coverage rating 600 m2,VAT included
+husqvarna-automower-312v,nl,EUR,1699,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-312v/,2026-12-19T10:24:00Z,False,,,,Local coverage rating 1200 m2; out of stock online,VAT included
+husqvarna-automower-320-nera,nl,EUR,3299,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-320nera/,2026-12-19T10:24:00Z,True,,,,Local coverage rating 3300 m2,VAT included
+husqvarna-automower-315-mark-ii,nl,EUR,1899,Husqvarna NL store,https://www.husqvarna.com/nl/robotmaaiers/automower-315-mark-ii/,2026-12-19T10:24:00Z,True,,,,Local coverage rating 1500 m2,VAT included
+mammotion-luba-3-awd-1500,nl,EUR,1999,Mammotion NL store,https://nl.mammotion.com/products/robotmaaier-luba-3-awd,2026-12-19T10:29:00Z,False,,,,,Sale price; was 2299; tax included
+mammotion-luba-3-awd-3000,nl,EUR,2249,Mammotion NL store,https://nl.mammotion.com/products/robotmaaier-luba-3-awd,2026-12-19T10:29:00Z,,,,,,Sale price; was 2699; tax included
+mammotion-luba-3-awd-5000,nl,EUR,2699,Mammotion NL store,https://nl.mammotion.com/products/robotmaaier-luba-3-awd,2026-12-19T10:29:00Z,False,,,,,Sale price; was 3199; tax included
+anthbot-genie-600,nl,EUR,799,Anthbot EU store (NL locale),https://eu.anthbot.com/nl/products/genie-robot-lawn-mower,2026-12-19T10:29:00Z,,,,,Local coverage rating 900 m2,Sale price; was 999; taxes and shipping included; Anthbot EU store Dutch (NL) locale
+anthbot-genie-600e,nl,EUR,999,Anthbot EU store (NL locale),https://eu.anthbot.com/nl/products/genie-robot-lawn-mower,2026-12-19T10:29:00Z,,,,Genie 600E,Local coverage rating 900 m2; 4G,Taxes and shipping included; Anthbot EU store Dutch (NL) locale
+anthbot-genie-1000,nl,EUR,1299,Anthbot EU store (NL locale),https://eu.anthbot.com/nl/products/genie-robot-lawn-mower,2026-12-19T10:29:00Z,,,,,Local coverage rating 2000 m2; 4G,Taxes and shipping included; Anthbot EU store Dutch (NL) locale
+anthbot-genie-3000,nl,EUR,1699,Anthbot EU store (NL locale),https://eu.anthbot.com/nl/products/genie-robot-lawn-mower,2026-12-19T10:29:00Z,,,,,Local coverage rating 3600 m2; 4G,Taxes and shipping included; Anthbot EU store Dutch (NL) locale
+husqvarna-automower-450v-nera,fr,EUR,5499,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-450v-nera-avec-technologie-vision-ia/,2026-12-19T10:26:00Z,True,,,,Local coverage rating 7500 m2,VAT included
+husqvarna-automower-aspire-r6v,fr,EUR,849,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-aspire-r6v-avec-technologie-vision-ia/,2026-12-19T10:26:00Z,True,,,,Local coverage rating 600 m2,VAT included
+husqvarna-automower-305e-nera,fr,EUR,1749,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-305e-nera-avec-technologie-edge-cut/,2026-12-19T10:26:00Z,False,,,,Local coverage rating 900 m2; out of stock online,VAT included
+husqvarna-automower-405ve-nera,fr,EUR,2699,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-405ve-nera-avec-technologie-vision-ia-edge-cut/,2026-12-19T10:26:00Z,False,,,,Local coverage rating 900 m2; out of stock online,VAT included
+husqvarna-automower-320-nera,fr,EUR,2999,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-320nera-avec-navigation-gps/?feature=FEATURE4964,2026-12-19T10:26:00Z,True,,,,Local coverage rating 3300 m2,VAT included
+husqvarna-automower-310e-nera,fr,EUR,2199,Husqvarna FR store,https://www.husqvarna.com/fr/robots-tondeuses/automower-310e-nera-avec-technologie-edge-cut/,2026-12-19T10:26:00Z,True,,,,Local coverage rating 1500 m2,VAT included
+einhell-freelexo-cam-500,fr,EUR,649.95,Einhell FR store,https://www.einhell.fr/en/p/3413991-freelexo-cam-500/,2026-12-19T10:28:00Z,True,,,,,VAT and DEEE included
+einhell-freelexo-500,fr,EUR,449.95,Einhell FR store,https://www.einhell.fr/en/p/3413935-freelexo-500,2026-12-19T10:28:00Z,True,,,,,VAT and DEEE included
+einhell-freelexo-1200-lcd-bt,fr,EUR,849.95,Einhell FR store,https://www.einhell.fr/en/p/4326368/,2026-12-19T10:28:00Z,False,,,,,VAT and DEEE included; page shows conflicting availability text (not available online)
+mammotion-luba-3-awd-1500,au,AUD,3899,Mammotion AU store,https://au.mammotion.com/collections/all,2026-12-19T10:21:00Z,,,,,,
+mammotion-luba-3-awd-3000,au,AUD,4599,Mammotion AU store,https://au.mammotion.com/collections/all,2026-12-19T10:21:00Z,,,,,,Sale price; was 4899
+mammotion-luba-3-awd-5000,au,AUD,5599,Mammotion AU store,https://au.mammotion.com/collections/all,2026-12-19T10:21:00Z,,,,,,
+mammotion-luba-mini-2-awd-1500,au,AUD,3499,Mammotion AU store,https://au.mammotion.com/collections/all,2026-12-19T10:21:00Z,,,,,,
+mammotion-yuka-mini-2-1000h,au,AUD,2299,Mammotion AU store,https://au.mammotion.com/collections/all,2026-12-19T10:21:00Z,True,,,YUKA mini 2 1000,Local variant YUKA mini 2 1000; coverage 1000 m2,
+mammotion-yuka-1000,au,AUD,2199,Mammotion AU store,https://au.mammotion.com/products/yuka-robot-lawn-mower?variant=50514584076593,2026-12-19T10:22:00Z,False,,,,,Base model without sweeper kit
+mammotion-yuka-2000,au,AUD,2019,Mammotion AU store,https://au.mammotion.com/products/yuka-robot-lawn-mower?variant=50514584076593,2026-12-19T10:22:00Z,False,,,,,Sale price; was 2699; base model without sweeper kit
+mammotion-yuka-3000,au,AUD,3199,Mammotion AU store,https://au.mammotion.com/products/yuka-robot-lawn-mower?variant=50514584076593,2026-12-19T10:22:00Z,False,,,,,Base model without sweeper kit
+mammotion-luba-mini-awd-800,au,AUD,2499,Mammotion AU store,https://au.mammotion.com/products/luba-mini-awd-robot-lawn-mower?audience=new&variant=50514583650609,2026-12-19T10:24:00Z,False,,,,,Tax included
+mammotion-luba-mini-awd-1500,au,AUD,3199,Mammotion AU store,https://au.mammotion.com/products/luba-mini-awd-robot-lawn-mower?audience=new&variant=50514583650609,2026-12-19T10:24:00Z,False,,,,,Tax included
+segway-navimow-x315,au,AUD,3699,Segway Navimow AU store,https://au.navimow.com/products/navimow-x3-robotic-lawn-mower?variant=44955035762824,2026-12-19T10:22:00Z,False,,,,Local coverage rating 1500 m2,
+segway-navimow-x330,au,AUD,4199,Segway Navimow AU store,https://au.navimow.com/products/navimow-x3-robotic-lawn-mower?variant=44955035762824,2026-12-19T10:22:00Z,False,,,,Local coverage rating 3000 m2,
+segway-navimow-x350,au,AUD,5199,Segway Navimow AU store,https://au.navimow.com/products/navimow-x3-robotic-lawn-mower?variant=44955035762824,2026-12-19T10:22:00Z,False,,,,Local coverage rating 5000 m2,
+segway-navimow-x390,au,AUD,8299,Segway Navimow AU store,https://au.navimow.com/products/navimow-x3-robotic-lawn-mower?variant=44955035762824,2026-12-19T10:22:00Z,False,,,,Local coverage rating 10000 m2,
+husqvarna-automower-410-iq,au,AUD,5999,Husqvarna AU store,https://www.husqvarna.com/au/robotic-lawn-mowers/automower-410-iq/,2026-12-19T10:27:00Z,True,,,,Local coverage rating 2000 m2,
+husqvarna-automower-420-iq,au,AUD,6999,Husqvarna AU store,https://www.husqvarna.com/au/robotic-lawn-mowers/automower-420-iq/,2026-12-19T10:27:00Z,True,,,,Local coverage rating 4000 m2,
+mammotion-luba-3-awd-1500,ca,CAD,3399,Mammotion CA store,https://ca.mammotion.com/products/luba-3-awd-robot-lawn-mower?audience=existing,2026-12-19T10:21:00Z,,,,,,Tax excluded; stock varies by cutting-height variant
+mammotion-luba-3-awd-3000,ca,CAD,3999,Mammotion CA store,https://ca.mammotion.com/products/luba-3-awd-robot-lawn-mower?audience=existing,2026-12-19T10:21:00Z,,,,,,Tax excluded; stock varies by cutting-height variant
+mammotion-luba-3-awd-5000,ca,CAD,4699,Mammotion CA store,https://ca.mammotion.com/products/luba-3-awd-robot-lawn-mower?audience=existing,2026-12-19T10:21:00Z,False,,,,,Tax excluded; stock varies by cutting-height variant
+mammotion-yuka-mini-2-1000h,ca,CAD,1999,Mammotion CA store,https://ca.mammotion.com/products/yuka-mini-2-1000h-robot-lawn-mower,2026-12-19T10:24:00Z,False,,,,,Tax excluded
+mammotion-yuka-mini-600,ca,CAD,879,Mammotion CA store,https://ca.mammotion.com/products/yuka-mini-s-version-robot-lawn-mower,2026-12-19T10:27:00Z,False,,,,Local coverage rating 0.15 acre,Sale price; was 1299; tax excluded
+mammotion-yuka-mini-800,ca,CAD,1079,Mammotion CA store,https://ca.mammotion.com/products/yuka-mini-s-version-robot-lawn-mower,2026-12-19T10:27:00Z,False,,,,Local coverage rating 0.2 acre,Sale price; was 1499; tax excluded
+segway-navimow-i105,ca,CAD,1199,Segway Navimow CA store,https://ca.navimow.com/collections/robot-lawn-mower/products/navimow-i105,2026-12-19T10:22:00Z,True,,,,,
+segway-navimow-x390,ca,CAD,6499,Segway Navimow CA store,https://ca.navimow.com/collections,2026-12-19T10:22:00Z,,,,,,Price from official CA store collections page
+segway-navimow-x350,ca,CAD,3999,Segway Navimow CA store,https://ca.navimow.com/collections,2026-12-19T10:22:00Z,,,,,,Price from official CA store collections page
+segway-navimow-x330,ca,CAD,3299,Segway Navimow CA store,https://ca.navimow.com/collections,2026-12-19T10:22:00Z,,,,,,Price from official CA store collections page
+segway-navimow-h1500-vf,ca,CAD,2299,Segway Navimow CA store,https://ca.navimow.com/collections,2026-12-19T10:22:00Z,,,,,,Price from official CA store collections page
+segway-navimow-h3000-vf,ca,CAD,2899,Segway Navimow CA store,https://ca.navimow.com/collections,2026-12-19T10:22:00Z,,,,,,Price from official CA store collections page
+husqvarna-automower-410-iq,ca,CAD,3599.99,Husqvarna CA store,https://www.husqvarna.com/ca-en/robotic-lawn-mowers/automower-410-iq/?feature=FEATURE161796716,2026-12-19T10:27:00Z,,,,,,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-420-iq,ca,CAD,4599.99,Husqvarna CA store,https://www.husqvarna.com/ca-en/robotic-lawn-mowers/automower-420-iq/,2026-12-19T10:27:00Z,,,,,,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-440-iq,ca,CAD,5999.99,Husqvarna CA store,https://www.husqvarna.com/ca-en/robotic-lawn-mowers/automower-440-iq/,2026-12-19T10:27:00Z,,,,,,Official page availability InStoreOnly (dealer/in-store)
+husqvarna-automower-435-iq-awd,ca,CAD,6599.99,Husqvarna CA store,https://www.husqvarna.com/ca-en/robotic-lawn-mowers/automower-435-iq-awd/?article=970745205,2026-12-19T10:27:00Z,,,,,,Official page availability InStoreOnly (dealer/in-store)
+mammotion-luba-mini-2-awd-1500,uk,GBP,1499,Mammotion UK store,https://uk.mammotion.com/collections/all?filter.p.m.custom.product_series=LUBA+mini+2+AWD,2026-12-19T10:24:00Z,,,,,Local coverage rating 1500 m2,Sale price; was 1699
+mammotion-luba-3-awd-1500,uk,GBP,1999,Mammotion UK store,https://uk.mammotion.com/products/luba-3-awd-robot-lawn-mower?variant=51715169648941,2026-12-19T10:30:00Z,False,,,,,Sale price; was 2099; tax included
+mammotion-luba-3-awd-3000,uk,GBP,2099,Mammotion UK store,https://uk.mammotion.com/products/luba-3-awd-robot-lawn-mower?variant=51715169648941,2026-12-19T10:30:00Z,False,,,,,Sale price; was 2399; tax included
+mammotion-luba-3-awd-5000,uk,GBP,2599,Mammotion UK store,https://uk.mammotion.com/products/luba-3-awd-robot-lawn-mower?variant=51715169648941,2026-12-19T10:30:00Z,False,,,,,Sale price; was 2899; tax included
+mammotion-yuka-mini-600,uk,GBP,849,Mammotion UK store,https://uk.mammotion.com/products/yuka-mini-robot-lawn-mower,2026-12-19T10:30:00Z,False,,,,,Tax included
+mammotion-yuka-mini-800,uk,GBP,1049,Mammotion UK store,https://uk.mammotion.com/products/yuka-mini-robot-lawn-mower,2026-12-19T10:30:00Z,False,,,,,Tax included
+mammotion-luba-3-awd-1500,es,EUR,1999,Mammotion ES store,https://es.mammotion.com/products/robot-cortacesped-luba-3-awd?gad_source=5&gad_campaignid=23414258525,2026-12-19T10:24:00Z,False,,,,,Sale price; was 2299; tax included
+mammotion-luba-3-awd-3000,es,EUR,2249,Mammotion ES store,https://es.mammotion.com/products/robot-cortacesped-luba-3-awd?gad_source=5&gad_campaignid=23414258525,2026-12-19T10:24:00Z,True,,,,,Sale price; was 2699; tax included
+mammotion-luba-3-awd-5000,es,EUR,2699,Mammotion ES store,https://es.mammotion.com/products/robot-cortacesped-luba-3-awd?gad_source=5&gad_campaignid=23414258525,2026-12-19T10:24:00Z,False,,,,,Sale price; was 3199; tax included
