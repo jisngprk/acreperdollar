@@ -926,8 +926,8 @@ are computed</a></p>
     title_price = f" ({fmt_money(p.price_usd)})" if p.price_visible else ""
     return page_shell(f"{p.name}{title_price} — $ per Acre — AcrePerDollar", desc,
                       f"/models/{p.slug}/", body, fixture,
-                      jsonld=[breadcrumb_schema([("Home", "/"), (p.name, f"/models/{p.slug}/")]),
-                              product],
+                      jsonld=[breadcrumb_schema([("Home", "/"), (p.name, f"/models/{p.slug}/")])]
+                             + ([product] if p.price_visible else []),
                       updated_label=f"price checked {checked_label(p)}")
 
 def _winner(a, b, fn, lower=True):
